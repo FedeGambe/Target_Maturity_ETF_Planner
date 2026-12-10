@@ -14,7 +14,6 @@ ALIQUOTA_CORP = CONFIG["aliquote"]["corp"]
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128 Safari/537.36"}
 
 AMUNDI_URL, DWS_URL, ISHARES_URL, INVESCO_URL = (CONFIG["url"][k] for k in ("amundi", "dws", "ishares", "invesco"))
-ISHARES_TABS = set(CONFIG["ishares"]["tabs"])
 
 PROVENTI = {"distribution": "Dist", "distribuzione": "Dist", "dist": "Dist", "d": "Dist",
             "accumulation": "Acc", "accumulazione": "Acc", "ad accumulazione": "Acc",

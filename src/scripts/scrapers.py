@@ -7,7 +7,7 @@ import requests
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
-from scripts.support import AMUNDI_URL, DWS_URL, INVESCO_URL, ISHARES_TABS, ISHARES_URL, UA, pct
+from scripts.support import AMUNDI_URL, DWS_URL, INVESCO_URL, ISHARES_URL, UA, pct
 
 
 def amundi(page):
@@ -110,31 +110,32 @@ def bnp():
 def ishares():
     s = requests.Session()
     s.headers.update(UA)
-    soup = BeautifulSoup(s.get(ISHARES_URL).text, "html.parser")
-    labels = [t["label"] for t in soup.find_all("ds-tab", attrs={"legend": True})]
-    panels = [t for t in soup.find_all("ds-tab") if not t.has_attr("legend") and t.find("ds-fund-card-api")]
+    # card fondo renderizzate lato client: i link stanno nel JSON "productPageUrl" dentro la pagina (redesign dic 2026)
+    urls = re.findall(r"productPageUrl&quot;:&quot;(.*?)&quot;", s.get(ISHARES_URL).text)
     rows = []
-    for label, panel in zip(labels[-len(panels):], panels):
-        if label not in ISHARES_TABS:
+    for url in dict.fromkeys(urls):
+        r = s.get(url.replace("http:", "https:") + "?switchLocale=y&siteEntryPassthrough=true")
+        r.encoding = "utf-8"
+        ps = BeautifulSoup(r.text, "html.parser")
+        name = ps.title.text.split("|")[0].strip()
+        if "€" not in name:  # solo ETF in euro
             continue
-        for card in panel.find_all("ds-fund-card-api"):
-            r = s.get(card["fund-url"] + "?switchLocale=y&siteEntryPassthrough=true")
-            r.encoding = "utf-8"
-            ps = BeautifulSoup(r.text, "html.parser")
-            name = ps.title.text.split("|")[0].strip()
-            if label == "Government Bonds" and "€" not in name:
-                continue
-            li = ps.select_one("li.yieldToWorst, li.fxHedgedYield")  # iShares ha rinominato la classe a nov 2026
-            as_of = re.search(r"\d{2}/\d{2}/\d{4}", li.select_one(".header-nav-label").text) if li else None
-            use = ps.select_one(".col-useOfProfitsCode .data")
-            ter = ps.select_one(".col-emeaMgt .data")
-            coupon = ps.select_one(".col-weightedAvgCoupon .data")
-            nav = re.search(r"NAV al (\d{2}/\d{2}/\d{4})\s+\w+\s+(-?[\d.,]+)", ps.select_one("li.navAmount").text) if ps.select_one("li.navAmount") else None
-            rows.append(("iShares", name, re.search(r'var isin = "(\w+)"', r.text).group(1),
-                         use.text.strip() if use else "", pct(ter.text) if ter else None,
-                         pct(li.select_one(".header-nav-data").text) if li else None, as_of.group(0) if as_of else "",
-                         pct(coupon.text) if coupon and "%" in coupon.text else None,
-                         pct(nav.group(2)) if nav else None, nav.group(1) if nav else ""))
+        li = ps.select_one("li.yieldToWorst, li.fxHedgedYield")  # iShares ha rinominato la classe a nov 2026
+        as_of = re.search(r"\d{2}/\d{2}/\d{4}", li.select_one(".sr-only").text) if li else None
+        ytm = li.select_one('.datapoint-card-value [data-id$="-data"]') if li else None
+        use = ps.select_one(".col-useOfProfitsCode .data")
+        ter = ps.select_one(".col-emeaMgt .data")
+        coupon = ps.select_one(".col-weightedAvgCoupon .data")
+        li_nav = ps.select_one("li.navAmount")
+        nav = li_nav.select_one('[data-id="fundHeader-navAmount-data"]') if li_nav else None  # "EUR 5,08"
+        nav_date = re.search(r"\d{2}/\d{2}/\d{4}", li_nav.select_one(".sr-only").text) if li_nav else None
+        rows.append(("iShares", name, ps.select_one(".fund-isin").text.split()[-1],
+                     use.text.strip() if use else "", pct(ter.text) if ter else None,
+                     pct(ytm.text) if ytm else None, as_of.group(0) if as_of else "",
+                     pct(coupon.text) if coupon and "%" in coupon.text else None,
+                     pct(nav.text.split()[-1]) if nav else None, nav_date.group(0) if nav_date else ""))
+    if not rows:
+        raise ValueError("nessun ETF trovato: pagina iShares cambiata?")
     return rows
 
 
