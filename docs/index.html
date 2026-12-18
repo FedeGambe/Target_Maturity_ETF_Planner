@@ -122,6 +122,11 @@ table{border-collapse:collapse; width:100%; font-size:.86rem; line-height:1.4}
 th,td{padding:8px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
 tr:last-child td{border-bottom:0}
 th{font:600 .72rem/1.4 var(--f-data); color:var(--ink-3); background:var(--bg); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap}
+tbody tr[data-i]{cursor:pointer}
+#dlg{width:min(760px,94vw); border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); padding:20px}
+#dlg::backdrop{background:#0008}
+#dlg h3{margin:0 28px 8px 0} #dlg .meta{font:.8rem var(--f-data); color:var(--ink-2); margin:4px 0 12px; display:flex; flex-wrap:wrap; gap:4px 16px}
+#dlg .x{position:absolute; top:10px; right:12px; font-size:1.4rem; background:none; border:0; color:var(--ink); cursor:pointer}
 tbody tr:hover td{background:color-mix(in srgb, var(--accent-soft) 55%, transparent)}
 .parte-b tbody tr:hover td{background:color-mix(in srgb, var(--c2-soft) 55%, transparent)}
 figure{margin:20px 0 8px; background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:8px; min-width:0; overflow:hidden}  /* chiaro col tema chiaro, vetro scuro col tema scuro */
@@ -224,6 +229,7 @@ figure text{fill:var(--ink-3); font:11px ui-monospace,Consolas,monospace}
 
 <section class="capitolo parte-a" id="c1" data-titolo="1. Classifica ETF" data-parte="a"><h2 data-n="Capitolo 01">Classifica degli ETF</h2>
 <p>Tabella ordinata per rendimento netto (YTM meno TER, poi tasse: 12,5% titoli di Stato, 26% corporate). I filtri in alto valgono anche per i grafici. Clicca sulle intestazioni per riordinare.</p>
+<dialog id="dlg"><button class="x" aria-label="Chiudi">×</button><h3></h3><div class="meta"></div><div id="g-one"></div></dialog>
 <div class="tabella"><table id="tab"><thead><tr><th>#</th><th data-k="n">ETF</th><th data-k="em">Emittente</th><th data-k="t">Tipo</th><th data-k="p">Prov.</th><th data-k="a">Scad.</th><th data-k="ter" class="num">TER</th><th data-k="lordo" class="num">Lordo</th><th data-k="net" class="num on">Netto</th></tr></thead><tbody></tbody></table></div>
 <div class="pager"><button id="prev" class="bottone-barra">←</button><span id="pag"></span><button id="next" class="bottone-barra">→</button><label>Righe <select id="f-righe"><option>10</option><option>25</option><option value="9999">Tutte</option></select></label></div>
 </section>
@@ -326,9 +332,18 @@ function grafici(L){
     tr.push({x:ys.map(Number),y:ys.map(a=>m[a].reduce((x,y)=>x+y)/m[a].length),type:"scatter",mode:"lines",name:t+" media",line:{color:CT[t],width:1.6},hovertemplate:"media %{y:.2f}%<extra></extra>"});}
   plot("g-curva",tr,{hovermode:"closest",xaxis:{dtick:1,tickformat:"d"}});}
 function tabella(){const L=filtrati(), np=Math.max(1,Math.ceil(L.length/S.n)); S.pg=Math.min(S.pg,np-1);
-  $("tab").tBodies[0].innerHTML=L.slice(S.pg*S.n,(S.pg+1)*S.n).map((e,i)=>`<tr><td>${S.pg*S.n+i+1}</td><td>${e.n}</td><td>${e.em}</td><td><span class="badge ${e.t.toLowerCase()}">${e.t}</span></td><td>${e.p}</td><td>${e.sc}</td><td class="num">${pc(e.ter)}</td><td class="num">${pc(e.lordo)}</td><td class="num netto">${pc(e.net)}</td></tr>`).join("")||'<tr><td colspan="9">Nessun ETF con questi filtri.</td></tr>';
+  $("tab").tBodies[0].innerHTML=L.slice(S.pg*S.n,(S.pg+1)*S.n).map((e,i)=>`<tr data-i="${e.isin}" tabindex="0"><td>${S.pg*S.n+i+1}</td><td>${e.n}</td><td>${e.em}</td><td><span class="badge ${e.t.toLowerCase()}">${e.t}</span></td><td>${e.p}</td><td>${e.sc}</td><td class="num">${pc(e.ter)}</td><td class="num">${pc(e.lordo)}</td><td class="num netto">${pc(e.net)}</td></tr>`).join("")||'<tr><td colspan="9">Nessun ETF con questi filtri.</td></tr>';
   $("pag").textContent=`${L.length} ETF · pagina ${S.pg+1}/${np}`; $("prev").disabled=S.pg==0; $("next").disabled=S.pg>=np-1;
   grafici(L);}
+const dlg=$("dlg");
+function apriEtf(isin){const e=E.find(x=>x.isin===isin); if(!e)return; colori();
+  dlg.querySelector("h3").textContent=e.n;
+  dlg.querySelector(".meta").innerHTML=`<span>ISIN <b>${e.isin}</b></span><span>${e.em} · ${e.t} · ${e.p} · scad. ${e.sc}</span><span>TER ${pc(e.ter)} · lordo ${pc(e.lordo)} · netto ${pc(e.net)}</span><a href="https://www.justetf.com/it/etf-profile.html?isin=${e.isin}" target="_blank" rel="noopener">Scheda su justETF ↗</a>`;
+  dlg.showModal();
+  plot("g-one",[{x:D.iso,y:e.y,name:"Lordo",line:{color:PAL[1]}},{x:D.iso,y:e.ny,name:"Netto (dopo TER e tasse)",line:{color:PAL[0]}}].map(t=>({...t,type:"scatter",mode:"lines+markers",marker:{size:4},connectgaps:true,hovertemplate:"%{x|%d/%m/%Y}: %{y:.2f}%"})),{xaxis:{type:"date",tickformat:"%d/%m"}});}
+$("tab").tBodies[0].onclick=ev=>{const r=ev.target.closest("tr[data-i]"); if(r)apriEtf(r.dataset.i);};
+$("tab").tBodies[0].onkeydown=ev=>{if(ev.key==="Enter"&&ev.target.dataset.i)apriEtf(ev.target.dataset.i);};
+dlg.querySelector(".x").onclick=()=>dlg.close(); dlg.onclick=ev=>{if(ev.target===dlg)dlg.close();};
 document.querySelectorAll(".gruppo[data-f] button").forEach(b=>b.onclick=()=>{const g=b.parentNode; g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x==b)); S[g.dataset.f]=b.dataset.v; S.pg=0; tabella();});
 $("f-cerca").oninput=e=>{S.q=e.target.value;S.pg=0;tabella();};
 $("f-righe").onchange=e=>{S.n=+e.target.value;S.pg=0;tabella();};
