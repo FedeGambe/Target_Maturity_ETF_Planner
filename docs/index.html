@@ -340,7 +340,8 @@ function apriEtf(isin){const e=E.find(x=>x.isin===isin); if(!e)return; colori();
   dlg.querySelector("h3").textContent=e.n;
   dlg.querySelector(".meta").innerHTML=`<span>ISIN <b>${e.isin}</b></span><span>${e.em} · ${e.t} · ${e.p} · scad. ${e.sc}</span><span>TER ${pc(e.ter)} · lordo ${pc(e.lordo)} · netto ${pc(e.net)}</span><a href="https://www.justetf.com/it/etf-profile.html?isin=${e.isin}" target="_blank" rel="noopener">Scheda su justETF ↗</a>`;
   dlg.showModal();
-  plot("g-one",[{x:D.iso,y:e.y,name:"Lordo",line:{color:PAL[1]}},{x:D.iso,y:e.ny,name:"Netto (dopo TER e tasse)",line:{color:PAL[0]}}].map(t=>({...t,type:"scatter",mode:"lines+markers",marker:{size:4},connectgaps:true,hovertemplate:"%{x|%d/%m/%Y}: %{y:.2f}%"})),{xaxis:{type:"date",tickformat:"%d/%m"}});}
+  plot("g-one",[{x:D.iso,y:e.y,name:"Lordo",line:{color:PAL[1]}},{x:D.iso,y:e.ny,name:"Netto (dopo TER e tasse)",line:{color:PAL[0]}}].map(t=>({...t,type:"scatter",mode:"lines+markers",marker:{size:4},connectgaps:true,hovertemplate:"%{x|%d/%m/%Y}: %{y:.2f}%"})),{xaxis:{type:"date",tickformat:"%d/%m"}});
+  requestAnimationFrame(()=>Plotly.Plots.resize("g-one"));}  // la prima volta Plotly misura il contenitore prima del layout finale
 $("tab").tBodies[0].onclick=ev=>{const r=ev.target.closest("tr[data-i]"); if(r)apriEtf(r.dataset.i);};
 $("tab").tBodies[0].onkeydown=ev=>{if(ev.key==="Enter"&&ev.target.dataset.i)apriEtf(ev.target.dataset.i);};
 dlg.querySelector(".x").onclick=()=>dlg.close(); dlg.onclick=ev=>{if(ev.target===dlg)dlg.close();};
