@@ -9,7 +9,7 @@ from datetime import date, datetime
 
 from scripts.exporter import HISTORY, append_history, build_sheet
 from scripts.scrapers import scrape_all
-from scripts.support import BASE, PROVENTI, scadenza, selfcheck, tipo
+from scripts.support import BASE, PROVENTI, in_scadenza, scadenza, selfcheck, tipo
 
 
 def main():
@@ -19,8 +19,8 @@ def main():
     if HISTORY.exists():  # estrazione incompleta (emittente caduto): non sporcare lo storico, il job ritenta
         with open(HISTORY, encoding="utf-8-sig") as f:
             hist = list(csv.reader(f, delimiter=";"))[1:]
-        prev = len({r[3] for r in hist if r[0] == hist[-1][0]}) if hist else 0  # ISIN distinti: due giri nello stesso giorno non raddoppiano
-        if len(rows) < prev - 2:  # tolleranza: un ETF scaduto sparisce dai siti
+        prev = len({r[3] for r in hist if r[0] == hist[-1][0] and not in_scadenza(r[6], today)}) if hist else 0  # ISIN distinti: due giri nello stesso giorno non raddoppiano
+        if sum(not in_scadenza(r[6], today) for r in rows) < prev - 2:  # quelli in scadenza non contano: spariscono dai siti
             sys.exit(f"ERRORE estrazione incompleta: {len(rows)} ETF contro {prev} dell'ultima volta, storico non aggiornato")
     for r in rows:
         print(f"{r[3]}  {r[4]:<5} {r[5]:<5} {r[6]} TER {r[7]!s:<5} YTM {r[8]!s:>5} cedola {r[10]!s:>5} NAV {r[11]!s:>8}  {r[2]}")

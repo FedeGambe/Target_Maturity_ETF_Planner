@@ -3,7 +3,7 @@ import csv
 import json
 from datetime import datetime
 
-from scripts.support import ALIQUOTA_CORP, ALIQUOTA_GOVT, BASE
+from scripts.support import ALIQUOTA_CORP, ALIQUOTA_GOVT, BASE, in_scadenza
 
 OUT = BASE.parent / "docs" / "dati.json"
 f = lambda s: float(s.replace(",", ".")) if s else None
@@ -19,10 +19,14 @@ def build():
         t = "Corp" if r[4] == "Corporate" else r[4]
         e = etfs.setdefault(r[3], {"isin": r[3], "y": {}})
         e.update(n=r[2], em="iShares" if r[1].startswith("iShares") else r[1], t=t, p=r[5], a=d(r[6]).year,
-                 sc=d(r[6]).strftime("%m/%Y"), ter=f(r[7]) if r[7] else e.get("ter"))  # vicino a scadenza l'emittente toglie il TER: tieni l'ultimo noto
+                 sc=d(r[6]).strftime("%m/%Y"), scad=r[6], ter=f(r[7]) if r[7] else e.get("ter"))  # vicino a scadenza l'emittente toglie il TER: tieni l'ultimo noto
         e["y"][r[0]] = f(r[8])
     out = []
     for e in etfs.values():
+        scad = e.pop("scad")
+        # fuori pagina (restano nel CSV): scaduti, o in scadenza e già spariti dal sito dell'emittente
+        if in_scadenza(scad, days[-1], 0) or (days[-1] not in e["y"] and in_scadenza(scad, days[-1])):
+            continue
         ys = [e["y"].get(x) for x in days]
         e["ny"] = [None if y is None or e["ter"] is None else round((y - e["ter"]) * (1 - aliq[e["t"]]), 3) for y in ys]
         e["y"] = ys

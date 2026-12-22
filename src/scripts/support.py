@@ -2,7 +2,7 @@
 import calendar
 import re
 import tomllib
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -35,6 +35,12 @@ def tipo(name):
 def pulisci(name):
     """Nome senza punteggiatura: 'EASY ... 2029 [UCITS ETF, D]' -> 'EASY ... 2029 UCITS ETF D'."""
     return " ".join(re.sub(r"[()\[\],.:;]", " ", name).split())
+
+
+def in_scadenza(scad, oggi, giorni=30):
+    """True se l'ETF scade entro `giorni` (o è già scaduto): l'emittente può toglierlo dal sito."""
+    d = lambda s: datetime.strptime(s, "%d/%m/%Y")
+    return bool(scad) and (d(scad) - d(oggi)).days <= giorni
 
 
 def scadenza(name):
