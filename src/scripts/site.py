@@ -19,12 +19,12 @@ def build():
         t = "Corp" if r[4] == "Corporate" else r[4]
         e = etfs.setdefault(r[3], {"isin": r[3], "y": {}})
         e.update(n=r[2], em="iShares" if r[1].startswith("iShares") else r[1], t=t, p=r[5], a=d(r[6]).year,
-                 sc=d(r[6]).strftime("%m/%Y"), ter=f(r[7]))
+                 sc=d(r[6]).strftime("%m/%Y"), ter=f(r[7]) if r[7] else e.get("ter"))  # vicino a scadenza l'emittente toglie il TER: tieni l'ultimo noto
         e["y"][r[0]] = f(r[8])
     out = []
     for e in etfs.values():
         ys = [e["y"].get(x) for x in days]
-        e["ny"] = [None if y is None else round((y - e["ter"]) * (1 - aliq[e["t"]]), 3) for y in ys]
+        e["ny"] = [None if y is None or e["ter"] is None else round((y - e["ter"]) * (1 - aliq[e["t"]]), 3) for y in ys]
         e["y"] = ys
         out.append(e)
     out.sort(key=lambda e: -(e["y"][-1] or 0))
