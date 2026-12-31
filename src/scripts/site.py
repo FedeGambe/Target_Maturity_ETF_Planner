@@ -1,11 +1,11 @@
-"""Rigenera docs/dati.json (letto da index.html) a partire da data/yield_etf.csv."""
+"""Rigenera public/dati.json (letto da index.html) a partire da data/yield_etf.csv."""
 import csv
 import json
 from datetime import datetime
 
 from scripts.support import ALIQUOTA_CORP, ALIQUOTA_GOVT, BASE, in_scadenza
 
-OUT = BASE.parent / "docs" / "dati.json"
+OUT = BASE.parent / "public" / "dati.json"
 f = lambda s: float(s.replace(",", ".")) if s else None
 d = lambda s: datetime.strptime(s, "%d/%m/%Y")
 

@@ -45,10 +45,10 @@ def main():
     try:
         sys.path.insert(0, str(ROOT / "src"))
         from scripts import site
-        site.update()  # rigenera docs/dati.json
+        site.update()  # rigenera public/dati.json
     except Exception as e:
         log(f"aggiornamento dati.json fallito: {e}")
-    run("git", "add", "data/yield_etf.csv", "data/rendimenti_etf.xlsx", "docs/dati.json")
+    run("git", "add", "data/yield_etf.csv", "data/rendimenti_etf.xlsx", "public/dati.json")
     c = run("git", "commit", "-m", f"Aggiorna yield_etf {datetime.now():%d/%m/%Y}")
     p = (run("git", "pull", "--rebase", "--autostash") if c.returncode == 0 else c)
     p = run("git", "push") if p.returncode == 0 else p

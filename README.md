@@ -3,11 +3,14 @@
 Analisi dei **bond ETF a scadenza fissa (target maturity)**: scraper dei rendimenti e simulazione di un piano di accumulo per comprare un'auto.
 Il versamento mensile è diviso tra conto deposito e una scala di ETF con scadenze diverse; i rendimenti vengono scaricati dai siti degli emittenti.
 
+Online: https://bond-etf.federicogamberini.it/
+
 ## Cosa fa
 
 1. **Scraper** (`src/main.py`): legge i siti degli emittenti (Amundi, DWS Xtrackers, iShares iBonds, Invesco BulletShares, BNP Paribas Easy), estrae rendimento a scadenza (YTM), TER, cedola e scadenza, e li aggiunge allo storico `data/yield_etf.csv`.
 2. **Foglio riepilogo**: da quello storico costruisce `data/rendimenti_etf.xlsx` con l'ultimo dato di ogni ETF, lordo e netto di TER e tasse (12,5% titoli di Stato, 26% corporate).
-3. **Notebook** (`notebooks/`): legge il foglio e confronta piani diversi.
+3. **Pagina** (`public/`): classifica e andamento dei rendimenti, letti da `public/dati.json`.
+4. **Notebook** (`notebooks/`): legge il foglio e confronta piani diversi.
 
 ## Il notebook
 
@@ -25,10 +28,13 @@ Parametri all'inizio del notebook, tra cui `PROVENTI`: `("Acc",)`, `("Dist",)` o
 
 ```
 src/
+  job.py             job schedulato: lancia main.py, rigenera dati.json, commit e push
   main.py            punto di ingresso dello scraper
-  scripts/           scraper, esportazione xlsx, costanti e config.toml (URL, aliquote)
+  scripts/           scraper, esportazione xlsx e json, costanti e config.toml (URL, aliquote)
+public/              sito pubblicato: index.html, dati.json (generato), img/, progetto.json (scheda)
+vercel.json          Vercel pubblica solo public/, senza build né installazione
 notebooks/           analisi e simulazione
-data/                xlsx e log generati (non versionati)
+data/                storico csv e xlsx generati (i log non sono versionati)
 ```
 
 ## Uso
@@ -44,6 +50,12 @@ python src/main.py --foglio   # ricostruisce solo il foglio dallo storico
 Poi apri il notebook in `notebooks/`. Gli URL e le aliquote si cambiano in `src/scripts/config.toml`.
 
 Eseguito con `pythonw` (ad esempio da Utilità di pianificazione di Windows) il log va in `data/logs/yield_scraper.log`.
+
+## Pubblicazione
+
+Su Vercel: importa il repository GitHub e lascia le impostazioni proposte, le legge da `vercel.json`. Lo scraper gira sul PC, non su Vercel: ogni giorno `src/job.py` fa push dei dati su `main` e Vercel ripubblica la pagina.
+
+Anteprima locale: `python -m http.server -d public`, poi http://localhost:8000.
 
 ## Avvertenza
 
