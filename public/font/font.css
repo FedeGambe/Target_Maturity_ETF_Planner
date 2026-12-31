@@ -1,0 +1,5 @@
+/* Caratteri del brand Gamberini, gli stessi del sito (SIL Open Font License, vedi OFL.txt), ospitati qui: nessuna richiesta a servizi esterni.
+   Schibsted Grotesk titola, Instrument Sans parla, JetBrains Mono annota. */
+@font-face{font-family:"Schibsted Grotesk"; font-weight:400 900; font-display:swap; src:url("schibsted-grotesk.woff2") format("woff2")}
+@font-face{font-family:"Instrument Sans"; font-weight:400 700; font-display:swap; src:url("instrument-sans.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono"; font-weight:100 800; font-display:swap; src:url("jetbrains-mono.woff2") format("woff2")}

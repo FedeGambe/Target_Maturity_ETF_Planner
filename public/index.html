@@ -1,387 +1,411 @@
 <!doctype html>
 <html lang="it">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Target Maturity ETF Planner</title>
-
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='r'%3E%3Crect width='64' height='64' rx='14'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23r)'%3E%3Crect width='64' height='64' fill='%233d8fc4'/%3E%3Cg stroke='%233d8fc4' stroke-width='.6' stroke-linejoin='round'%3E%3Cpolygon points='19.0,28.0 32.0,35.5 19.0,43.0 6.0,35.5' fill='%23f5efe2'/%3E%3Cpolygon points='6.0,35.5 19.0,43.0 19.0,58.0 6.0,50.5' fill='%23f0e6d2'/%3E%3Cpolygon points='19.0,43.0 32.0,35.5 32.0,50.5 19.0,58.0' fill='%23908a7e'/%3E%3Cpolygon points='45.0,28.0 58.0,35.5 45.0,43.0 32.0,35.5' fill='%23626a75'/%3E%3Cpolygon points='32.0,35.5 45.0,43.0 45.0,58.0 32.0,50.5' fill='%230d1a2b'/%3E%3Cpolygon points='45.0,43.0 58.0,35.5 58.0,50.5 45.0,58.0' fill='%2308101a'/%3E%3Cpolygon points='32.0,5.5 45.0,13.0 32.0,20.5 19.0,13.0' fill='%23e48675'/%3E%3Cpolygon points='19.0,13.0 32.0,20.5 32.0,35.5 19.0,28.0' fill='%23d6452a'/%3E%3Cpolygon points='32.0,20.5 45.0,13.0 45.0,28.0 32.0,35.5' fill='%23802919'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
-<meta name="description" content="Risultati dell'analisi dei bond ETF a scadenza fissa: classifica filtrabile e andamento dei rendimenti.">
+<meta name="description" content="Rendimento netto degli ETF obbligazionari a scadenza fissa: curva per scadenza, classifica filtrabile e andamento giornaliero.">
 <link rel="canonical" href="https://bond-etf.federicogamberini.it/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
 <meta property="og:url" content="https://bond-etf.federicogamberini.it/">
 <meta property="og:title" content="Target Maturity ETF Planner">
-<style>
-/* Stile di FedeGambe.github.io: carta calda con grana, Georgia per i titoli, Inter per il testo, monospace maiuscolo per le etichette,
-   righe nere da 3px, pillole. COLORI DERIVATI DALLA COVER: --c2 = colore caldo (il pezzo che colora il titolo <em>, in genere a metà del gradiente del sole/forma principale),
-   --c1 = colore freddo/secondario della cover (linee, griglia). Versione chiara = scurito per il contrasto, scura = chiaro. --c1 = data-parte="a", --c2 = data-parte="b".
-   Fondi scuri (--g*, --bg, --surface) = il colore di fondo della cover, schiarito di pochissimo. Cambia solo le variabili :root. */
-:root{
-  --barra:60px; --ap:#3d8fc4; --ap-ink:#06182a; --ap-em:#ffffff;
-  --cover:#3d8fc4;  /* --cover: colore di fondo della cover, usato dai riquadri scuri */
-  --g1:#ffffff; --g2:#f6e9d9; --g3:#fbfaf7; --bg:#fbfaf7; --surface:#ffffff; --ink:#1c1b19; --ink-2:#44413a; --ink-3:#6b665c; --line:#e6e1d6;
-  --c1:#1d5f8c; --c1-ink:#1d5f8c; --c2:#d6452a; --c2-ink:#a8301a; --argento:#c9bda3;
-  --accent:var(--c1-ink); --accent-soft:#dcebf5; --c2-soft:#f8ddd5;
-  --grigio:#6b665c; --grigio-linea:#a39c8b;
-  --f-display:"Schibsted Grotesk","Instrument Sans",system-ui,sans-serif;
-  --f-body:"Instrument Sans",system-ui,sans-serif;
-  --f-data:ui-monospace,Consolas,monospace;
-}
-:root[data-theme="dark"]{
-  --g1:#0e1a28; --g2:#0a121c; --g3:#070b12; --bg:#0a1018; --surface:#111a26; --ink:#efe9dc; --ink-2:#c4bdae; --ink-3:#9a9486; --line:#33302a;
-  --c1:#8fc3e0; --c1-ink:#8fc3e0; --c2:#f08a6e; --c2-ink:#f5a58c; --argento:#5d574a;
-  --accent-soft:#12293a; --c2-soft:#3a1c14; --grigio:#9a9486; --grigio-linea:#6b665c;
-  color-scheme:dark; }
-
-*{box-sizing:border-box}
-html{scroll-behavior:smooth; scroll-padding-top:calc(var(--barra) + var(--h-filtri,0px) + 20px)}
-@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
-body{margin:0; color:var(--ink); font:16px/1.6 var(--f-body); min-height:100vh;
-  background:radial-gradient(900px 600px at 10% 0%,var(--g1),transparent 70%),radial-gradient(900px 700px at 100% 100%,var(--g2),transparent 70%),var(--g3); background-attachment:fixed}
-body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:-1; opacity:.22;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
-.impianto{max-width:1320px; margin:0 auto; padding-inline:20px; padding-block:40px 80px;
-  display:grid; grid-template-columns:minmax(0,1fr); gap:0 48px}
-@media (min-width:1180px){ .impianto{grid-template-columns:230px minmax(0,1fr)} }
-main{min-width:0; max-width:1020px}
-h1,h2{font-family:var(--f-display); line-height:1.05; text-wrap:balance; margin:0; letter-spacing:-.02em}
-h1{font-size:clamp(2.4rem,7vw,5.2rem); font-weight:800}
-h1 em{color:var(--c2); font-style:normal}
-h2{font-size:clamp(1.7rem,3.6vw,2.5rem); font-weight:700; padding-bottom:12px; border-bottom:3px solid var(--ink)}
-h2::before{content:attr(data-n); display:block; font:600 .72rem/1 var(--f-data); color:var(--ink-3); margin-bottom:10px}
-.parte-a h2::before{color:var(--c1)} .parte-b h2::before{color:var(--c2)}
-.capitolo{margin-top:56px; padding-bottom:16px}
-.capitolo:first-child{margin-top:0}
-p{margin:20px 0}
-h2 + p{margin-top:20px}
-strong{font-weight:600}
-a{color:var(--accent); text-decoration-thickness:1px; text-underline-offset:3px}
-a:focus-visible,button:focus-visible{outline:2px solid var(--c2); outline-offset:2px}
-code{font-family:var(--f-data); font-size:.88em; background:var(--accent-soft); padding:1px 6px; border-radius:3px}
-ul{padding-left:22px} li{margin:8px 0}
-
-/* Indice */
-.indice{font-size:.9rem}
-.indice .titolo{font:600 .72rem/1 var(--f-data); color:var(--ink-3); margin-bottom:12px}
-.indice ol{list-style:none; margin:0; padding:0}
-.indice li{margin:0 0 4px}
-.indice a{color:var(--ink); text-decoration:none; display:block; padding:4px 0 4px 10px; border-left:2px solid transparent; font:600 .8rem/1.35 var(--f-data); letter-spacing:.02em}
-.indice a:hover{color:var(--c1-ink)}
-.indice a.attivo{border-left-color:var(--c1); color:var(--c1-ink)}
-.indice .link-b:hover{color:var(--c2-ink)}
-.indice .link-b.attivo{border-left-color:var(--c2); color:var(--c2-ink)}
-.indice .gruppo-grigio a:hover{color:var(--grigio)}
-.indice .gruppo-grigio a.attivo{border-left-color:var(--grigio-linea); color:var(--grigio)}
-@media (min-width:1180px){
-  .indice{position:sticky; top:calc(var(--barra) + 20px); align-self:start; max-height:calc(100vh - var(--barra) - 40px); overflow:auto; padding-top:8px}
-}
-@media (max-width:1179px){
-  .indice{position:fixed; z-index:19; top:var(--barra); left:0; right:0; max-height:calc(100dvh - var(--barra)); overflow:auto;
-    background:var(--surface); border-bottom:1px solid var(--line); padding:18px 20px 24px; display:none}
-  .indice.aperto{display:block}
-  .indice > ol{columns:2; column-gap:28px}
-  .indice li{break-inside:avoid}
-}
-@media (max-width:560px){ .indice > ol{columns:1} }
-
-/* Barra in alto */
-.barra{position:fixed; z-index:20; inset:0 0 auto; height:calc(var(--barra) + env(safe-area-inset-top,0px)); padding:env(safe-area-inset-top,0px) 20px 0;
-  display:flex; align-items:center; gap:16px; transition:background .35s, box-shadow .35s; --colore-parte:var(--grigio-linea)}
-.barra[data-parte="a"]{--colore-parte:var(--c1)} .barra[data-parte="b"]{--colore-parte:var(--c2)}
-.barra.compatta{background:color-mix(in srgb, var(--bg) 60%, transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 1px 0 var(--line)}
-.dove{flex:1; min-width:0; opacity:0; transform:translateY(-6px); transition:opacity .25s, transform .25s; pointer-events:none}
-.barra.compatta .dove{opacity:1; transform:none; pointer-events:auto}
-.dove .progetto{display:block; width:max-content; max-width:100%; font:600 .68rem/1.3 var(--f-data);
-  color:var(--ink-3); text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.dove .progetto:hover{color:var(--ink)}
-.posizione{font:700 1rem/1.3 var(--f-display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; position:relative; padding-left:16px}
-.posizione::before{content:""; position:absolute; left:0; top:.4em; width:.55em; height:.55em; border-radius:50%; background:var(--colore-parte)}
-.azioni{display:flex; gap:8px; flex:none; margin-left:auto}
-.bottone-barra{font:600 .8rem/1 var(--f-data); color:var(--ink); background:none; border:1px solid var(--ink); border-radius:999px;
-  padding:8px 12px; cursor:pointer; white-space:nowrap}
-.bottone-barra{text-decoration:none; display:inline-flex; align-items:center; gap:8px}
-.bottone-barra:hover{background:var(--ink); color:var(--bg)}
-#apri-indice{display:none}
-@media (max-width:1179px){ #apri-indice{display:inline-block} }
-.avanzamento{position:absolute; left:0; bottom:0; width:100%; height:3px; background:var(--colore-parte);
-  transform-origin:left; transform:scaleX(var(--avanzamento,0)); opacity:0; transition:opacity .25s}
-.barra.compatta .avanzamento{opacity:1}
-@media (prefers-reduced-motion: reduce){ .barra,.dove,.avanzamento{transition:none} }
-
-/* Tabelle e grafici */
-.tabella{overflow-x:auto; margin:16px 0; border:1px solid var(--line); border-radius:14px; background:var(--surface)}
-table{border-collapse:collapse; width:100%; font-size:.86rem; line-height:1.4}
-th,td{padding:8px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
-tr:last-child td{border-bottom:0}
-th{font:600 .72rem/1.4 var(--f-data); color:var(--ink-3); background:var(--bg); white-space:nowrap}
-tbody tr[data-i]{cursor:pointer}
-#dlg{width:min(760px,94vw); border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); padding:20px}
-#dlg::backdrop{background:#0008}
-#dlg h3{margin:0 28px 8px 0} #dlg .meta{font:.8rem var(--f-data); color:var(--ink-2); margin:4px 0 12px; display:flex; flex-wrap:wrap; gap:4px 16px}
-#dlg .x{position:absolute; top:10px; right:12px; font-size:1.4rem; background:none; border:0; color:var(--ink); cursor:pointer}
-tbody tr:hover td{background:color-mix(in srgb, var(--accent-soft) 55%, transparent)}
-.parte-b tbody tr:hover td{background:color-mix(in srgb, var(--c2-soft) 55%, transparent)}
-figure{margin:20px 0 8px; background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:8px; min-width:0; overflow:hidden}  /* chiaro col tema chiaro, vetro scuro col tema scuro */
-.conclusione{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:4px 22px; margin:24px 0}
-footer:not(.piede){margin-top:80px; padding-top:18px; border-top:3px solid var(--ink); font:600 .78rem/1.6 var(--f-data); color:var(--ink-3)}
-footer a{color:inherit} footer a:hover{color:var(--c2)}
-.firma{display:flex; align-items:center; gap:12px; color:var(--ink); text-decoration:none; font:600 .9rem/1 var(--f-data); letter-spacing:.06em}
-.firma:hover{color:var(--c2)}
-
-.barra-filtri{display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; padding:12px 16px; margin-top:32px; border:1px solid var(--line); border-radius:14px; background:color-mix(in srgb,var(--bg) 88%,transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); z-index:15}
-@media (min-width:900px){ .barra-filtri{position:sticky; top:calc(var(--barra) + 10px) } }  /* 10px di respiro trasparente sotto la barra */
-.barra-filtri .titolo-filtri{flex:1 0 100%; margin:0; font:600 .72rem/1.3 var(--f-data); color:var(--ink-2)}
-.barra-filtri .titolo-filtri b{color:var(--c2-ink)}
-.plot{width:100%; height:430px} #g-avg{height:340px}
-@media (max-width:560px){ .plot{height:360px} }
-figure{border-radius:14px; padding:10px 12px 6px}
-:root[data-theme="dark"] figure{background:#ffffff03; backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); border-color:#ffffff1f}
-.modebar-container{top:6px!important; right:8px!important}
-.modebar{display:flex!important; flex-wrap:nowrap!important; width:auto!important; white-space:nowrap} .modebar-group{display:flex!important; float:none!important; padding-left:4px!important}
-
-.filtri{display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center; margin:20px 0}
-.gruppo{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
-.gruppo .et{font:600 .68rem/1 var(--f-data); color:var(--ink-3); margin-right:4px}
-.gruppo button{font:600 .78rem/1 var(--f-data); color:var(--ink); background:none; border:1px solid var(--line); border-radius:999px; padding:7px 12px; cursor:pointer}
-.gruppo button:not(.on):hover{border-color:var(--ink-3)}
-.gruppo button.on{background:var(--ink); border-color:var(--ink); color:var(--bg)}
-select,input[type=search]{font:600 .8rem/1 var(--f-data); color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:8px 10px}
-input[type=search]{min-width:220px; flex:1; font-weight:400}
-.nota{font-size:.9rem; color:var(--ink-3); margin:12px 0 0}
-th[data-k]{cursor:pointer; user-select:none} th[data-k]:hover{color:var(--ink)} th.on::after{content:" ▼"; font-size:.7em} th.on.asc::after{content:" ▲"}
-td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
-td.netto{font-weight:700; color:var(--c1-ink)}
-.badge{font:600 .66rem/1 var(--f-data); padding:3px 6px; border-radius:999px; border:1px solid var(--line)}
-.badge.corp{border-color:var(--c2); color:var(--c2-ink)} .badge.govt{border-color:var(--c1); color:var(--c1-ink)}
-.pager{display:flex; align-items:center; gap:12px; font:600 .78rem/1 var(--f-data); color:var(--ink-3); margin-bottom:8px}
-.pager label{margin-left:auto}
-.pager button:disabled{opacity:.35; cursor:default}
-figure svg{display:block; width:100%; height:auto}
-figure text{fill:var(--ink-3); font:11px var(--f-body)}
-.leg{display:flex; flex-wrap:wrap; gap:6px 16px; padding:8px 12px 10px; font:600 .72rem/1.3 var(--f-data); color:var(--ink-2)}
-.leg i{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px}
-@media (max-width:700px){
-  .azioni{gap:6px}
-  .bottone-barra{padding:7px 10px; letter-spacing:.05em}
-  footer{overflow-wrap:anywhere}
-}
-
-/* Apertura: il fondo della cover, titolo a sinistra e soggetto a destra */
-.pagina-larga{position:relative; max-width:1440px; margin:0 auto; padding-inline:var(--margine,20px)}
-.apertura{background:var(--ap) var(--ap-img,none) 50% 50%/cover no-repeat; color:var(--ap-ink); margin-top:var(--barra); overflow:clip}
-.apertura-testo{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:32px clamp(32px,5vw,80px); align-items:center; padding-block:clamp(44px,5.5vw,84px)}
-.apertura h1{font-size:clamp(2.5rem,5.6vw,4.9rem); line-height:1.02; font-weight:700; letter-spacing:-.02em; margin:0}
-.apertura h1 em{color:var(--ap-em)}
-.apertura .sottotitolo{color:inherit; font-size:clamp(1.05rem,1.5vw,1.25rem); line-height:1.5; margin:22px 0 0; max-width:34em}
-.apertura .soggetto{display:block; width:100%; height:auto; max-height:min(52vh,460px); object-fit:contain}
-.bottoni{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
-.bottone{display:inline-flex; align-items:center; min-height:44px; padding:0 20px; border-radius:10px; background:var(--ap-ink); color:var(--ap); font-weight:600; text-decoration:none}
-.bottone.altro{background:none; color:var(--ap-ink); box-shadow:inset 0 0 0 1px currentColor}
-.bottone:hover{text-decoration:underline; text-underline-offset:4px} .apertura a:focus-visible{outline-color:var(--ap-ink)}
-.apertura + .impianto{padding-top:56px}
-@media (max-width:860px){ .apertura-testo{grid-template-columns:minmax(0,1fr)} .apertura .soggetto{max-height:260px} }
-
-h3{font:700 1.35rem/1.2 var(--f-display); letter-spacing:-.015em; margin:40px 0 0; text-wrap:balance}
-.numeri{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:28px 0; border-block:1px solid var(--line)}
-.numeri div{padding:18px 20px 18px 0} .numeri div + div{padding-left:20px; border-left:1px solid var(--line)}
-.numeri b{display:block; font:700 1.9rem/1.05 var(--f-display); letter-spacing:-.02em; margin-bottom:8px} .numeri span{display:block; font-size:.92rem; line-height:1.4; color:var(--ink-3)}
-@media (max-width:900px){ .numeri{grid-template-columns:repeat(2,minmax(0,1fr))} .numeri div:nth-child(odd){padding-left:0; border-left:0} .numeri div:nth-child(n+3){border-top:1px solid var(--line)} .numeri b{font-size:1.6rem} }
-.numeri.tre{grid-template-columns:repeat(3,minmax(0,1fr))}
-
-/* Approfondimenti: il dettaglio, chiuso sotto ogni capitolo */
-.appr{margin-top:28px; border:1px solid var(--line); border-radius:14px; background:var(--surface)} .appr + .appr{margin-top:14px}
-.appr > summary{display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:64px; padding:14px 22px; cursor:pointer; list-style:none; border-radius:14px} .appr > summary::-webkit-details-marker{display:none}
-.appr > summary b{display:block; font-weight:600} .appr > summary small{display:block; font-size:.92rem; line-height:1.45; color:var(--ink-3)}
-.appr > summary:hover b{text-decoration:underline; text-underline-offset:4px} .appr > summary:focus-visible{outline:2px solid var(--c1); outline-offset:2px}
-.appr > summary::after{content:""; flex:none; width:9px; height:9px; margin:-5px 5px 0 0; border:solid var(--ink); border-width:0 2px 2px 0; transform:rotate(45deg)} .appr[open] > summary::after{transform:rotate(225deg); margin-top:5px}
-.appr-corpo{padding:4px 22px 22px; border-top:1px solid var(--line)} .appr-corpo > h3:first-child{margin-top:20px}
-@media (max-width:560px){ .appr > summary{padding:14px 16px} .appr-corpo{padding-inline:16px} }
-</style>
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="font/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="font/font.css">
 <script>try{document.documentElement.dataset.theme=localStorage.theme||"light"}catch{document.documentElement.dataset.theme="light"}</script>
+<style>
+/* Colori della copertina: blu per comandi, link e titoli di Stato, rosso per corporate, blu notte per il testo. Forme e caratteri di federicogamberini.it:
+   celle con linea sottile e angoli di 12px, comandi a 8px, nessuna ombra. Schibsted titola, Instrument parla, JetBrains Mono per numeri e filtri. */
+:root{
+  --testa:69px; --margine:clamp(16px,2.6vw,44px);
+  --bg:#eef2f6; --pan:#fff; --pan-2:#f0f5f9; --ink:#0d1a2b; --ink-2:#47566a; --linea:#d3dce5; --bordo:#8794a4;
+  --accento:#1d6fa5; --attivo:#1d6fa5; --su-attivo:#fff; --corp:#d6452a; --govt:#1d6fa5; --ritardo:#855800;
+  --s1:#00b894; --s2:#f2a600; --s3:#ee7fac; --s4:#008a17; --s5:#6a4ce2;
+  --f-tit:"Schibsted Grotesk",system-ui,sans-serif; --f-testo:"Instrument Sans",system-ui,sans-serif; --f-dati:"JetBrains Mono",ui-monospace,monospace}
+:root[data-theme=dark]{
+  --bg:#0a1018; --pan:#111a24; --pan-2:#182430; --ink:#e8eef4; --ink-2:#a3b1c0; --linea:#263442; --bordo:#6d7e92;
+  --accento:#6db6e4; --attivo:#6db6e4; --su-attivo:#06182a; --corp:#e8694c; --govt:#3f97cf; --ritardo:#e3b34d;
+  --s1:#00a888; --s2:#d28e05; --s3:#e24d8b; --s4:#0aac23; --s5:#9887ef; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--ink); font:400 1rem/1.5 var(--f-testo); -webkit-font-smoothing:antialiased}
+h1,h2{margin:0; font-family:var(--f-tit); font-weight:700; letter-spacing:-.02em; line-height:1.15; text-wrap:balance}
+p,dl,dd,ul{margin:0}
+a{color:var(--accento); text-underline-offset:3px}
+button,input{font:inherit; color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accento); outline-offset:3px}
 
-<header class="barra" id="barra">
-  <div class="dove">
-    <a class="progetto" href="#copertina">Target Maturity ETF Planner</a>
-  </div>
-  <nav class="azioni" aria-label="Navigazione">
-    <a class="bottone-barra" href="https://www.federicogamberini.it/progetti/"><svg viewBox="0 0 341.61 344.35" width="16" height="16" aria-hidden="true"><path fill="var(--c2)" d="M305.77,314.84c-1.08-1.67-1.77-2.62-2.34-3.65c-3.02-5.39-5.94-10.83-9.02-16.18c-17.29-30.05-43.07-48.09-77.1-54.5 c-17.79-3.35-35.74-5.17-53.8-6.14c-21.84-1.18-43.73-1.99-65.32-6c-9.5-1.76-18.94-3.73-27.98-7.29 c-8.04-3.16-15.26-7.61-21.27-13.87c-13.08-13.63-15.82-29.73-10.89-47.44c2.89-10.41,8.84-18.71,17.92-24.85 c10.62-7.18,21.95-12.65,34.39-15.81c2.06-0.52,4.09-1.18,6.13-1.81c0.3-0.09,0.56-0.34,1.29-0.81 c-9.36-6.59-18.86-12.66-27.69-21.06c10.9-3.7,21.14-6.76,31.45-9.97c0.99,1.14,1.81,2.04,2.59,2.97 c13.91,16.46,31.6,23.71,53.08,22.12c16.35-1.21,30.14-7.47,40.84-20.05c6.12-7.19,10.46-15.41,13.36-24.36 c1.45-4.47,2.43-9.1,3.59-13.66c0.36-1.4,0.63-2.83,1-4.55c18.56-6.79,37.16-13.59,56.5-20.67c-0.23,2.67-0.22,4.76-0.61,6.76 c-8.53,44.01-33.56,73.26-77.08,85.81c-16.26,4.69-32.94,6.71-49.81,7.55c-15.23,0.76-30.52,1.1-45.49,4.59 c-7.02,1.64-13.98,3.55-20.22,7.22c-3.33,1.96-6.64,4.34-9.17,7.23c-7.64,8.72-5.53,19.97,4.64,25.58 c6.25,3.45,13.13,5.38,20.15,6.33c10.45,1.41,20.95,2.44,31.45,3.35c14.2,1.23,28.42,2.13,42.62,3.29 c13.31,1.09,26.63,2.08,39.89,3.6c15.86,1.82,31.55,4.74,46.46,10.71c32.06,12.85,49.3,37.31,54.57,70.78 c2.14,13.57,1.06,27.09-2.51,40.38C307.06,311.7,306.51,312.88,305.77,314.84z"/></svg><span>← Progetti</span></a>
-    <button class="bottone-barra" id="apri-indice" type="button" aria-expanded="false" aria-controls="indice">Indice</button>
-    <button class="bottone-barra" id="tema" type="button" aria-label="Cambia tema chiaro/scuro">Tema</button>
-  </nav>
-  <div class="avanzamento" aria-hidden="true"></div>
+/* Testata: la stessa di simulatori.federicogamberini.it (simulatori/public/testata.css) */
+.testata{position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:8px; height:var(--testa); padding:0 var(--margine); background:#fff}
+[data-theme=dark] .testata{background:var(--bg)}
+.marchio{display:inline-flex; align-items:center; min-height:40px; color:inherit; text-decoration:none; font:700 1.5rem/1 var(--f-tit); letter-spacing:-.02em; white-space:nowrap}
+.percorso{flex:0 1 auto; min-width:0; margin:0 auto 0 12px; padding-left:16px; overflow:hidden; border-left:1px solid var(--linea); color:var(--ink-2); font:400 13px var(--f-dati); white-space:nowrap; text-overflow:ellipsis}
+.comando{flex:none; display:inline-flex; align-items:center; justify-content:center; min-width:40px; min-height:40px; padding:0 10px; border:1px solid var(--linea); border-radius:8px; background:var(--pan); color:var(--ink); font:400 14px var(--f-dati); text-decoration:none; white-space:nowrap}
+.comando:hover{border-color:var(--ink-2)}
+.comando svg{display:block}
+.comando .sole,[data-theme=dark] .comando .luna{display:none}
+[data-theme=dark] .comando .sole{display:block}
+
+/* Filtri: a tutta larghezza; il titolo scorre via e loro restano fissi sotto la testata */
+.filtri{display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; padding:10px var(--margine) 12px; background:#fff; border-bottom:1px solid var(--linea); z-index:20}
+[data-theme=dark] .filtri{background:var(--bg)}
+.seg{display:flex; align-items:center; gap:10px; font-size:.9rem}
+.seg > span{color:var(--ink-2)}
+.seg > div{display:flex; border:1px solid var(--linea); border-radius:8px; overflow:hidden; background:var(--pan)}
+.seg button{min-height:38px; padding:0 12px; border:0; border-left:1px solid var(--linea); background:none; font:400 .84rem var(--f-dati); white-space:nowrap}
+.seg button:first-child{border-left:0}
+.seg button:focus-visible{outline-offset:-3px}
+.seg button[aria-pressed=true]:focus-visible{outline-color:var(--su-attivo)}
+.seg button:hover{background:var(--pan-2)}
+.seg button[aria-pressed=true]{background:var(--attivo); color:var(--su-attivo)}
+.spunta{display:flex; align-items:center; gap:8px; min-height:40px; font-size:.9rem; cursor:pointer}
+.spunta input{width:18px; height:18px; margin:0; accent-color:var(--accento)}
+#cerca{flex:1 1 110px; min-width:0; max-width:340px; height:40px; padding:0 12px; border:1px solid var(--bordo); border-radius:8px; background:var(--pan); font-size:.95rem}
+#cerca::placeholder{color:var(--ink-2); opacity:1}
+.conta{margin-left:auto; font:400 .84rem var(--f-dati); color:var(--ink-2); white-space:nowrap}
+#azzera{min-height:40px; padding:0; border:0; background:none; color:var(--accento); text-decoration:underline; text-underline-offset:3px; font-size:.9rem}
+
+.intro{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:18px 56px; padding:clamp(10px,1.2vw,18px) var(--margine) clamp(16px,1.6vw,22px); background:#fff}
+[data-theme=dark] .intro{background:var(--bg)}
+.intro > div{flex:1 1 480px}
+.intro h1{font-size:clamp(1.75rem,2.9vw,2.6rem)}
+.intro p{margin-top:10px; max-width:76ch; color:var(--ink-2); text-wrap:pretty}
+.intro dl{display:flex; flex-wrap:wrap; gap:12px 32px}
+.intro dt{font-size:.88rem; color:var(--ink-2)}
+.intro dd{font:500 1.15rem/1.3 var(--f-dati)}
+
+/* Celle */
+.griglia{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:14px; margin:clamp(14px,1.8vw,26px) var(--margine) var(--margine)}
+.pan{grid-column:span 12; display:flex; flex-direction:column; min-width:0; padding:20px 22px; border:1px solid var(--linea); border-radius:12px; background:var(--pan)}
+.pan h2{font-size:1.19rem}
+.pan h2 + p{margin-top:4px; color:var(--ink-2); font-size:.93rem; text-wrap:pretty}
+.kpi{grid-column:span 6; padding:18px 22px}
+.kpi h2{font:500 .93rem/1.35 var(--f-testo); letter-spacing:0; color:var(--ink-2)}
+.kpi h2 i,.tipo i{display:inline-block; width:9px; height:9px; margin-right:7px; border-radius:50%; background:var(--c)}
+.kpi b{margin:8px 0 6px; font:500 clamp(1.7rem,2.6vw,2.4rem)/1 var(--f-dati); letter-spacing:-.04em; white-space:nowrap}
+.kpi p{font-size:.88rem; line-height:1.4; color:var(--ink-2); overflow-wrap:anywhere}
+.corp{--c:var(--corp)} .govt{--c:var(--govt)}
+.plot{flex:1 0 auto; width:100%; height:390px; margin-top:8px}
+@media(min-width:1000px){
+  .filtri{position:sticky; top:var(--testa)}
+  .kpi{grid-column:span 3}
+  .w8{grid-column:span 8} .w7{grid-column:span 7} .w5{grid-column:span 5} .w4{grid-column:span 4}
+}
+
+/* Migliore per scadenza */
+.anni{flex:1; display:flex; flex-direction:column; justify-content:space-between; margin:12px -8px 0; padding:0; list-style:none}
+.anni button{display:grid; grid-template-columns:42px minmax(0,1fr) 60px; gap:2px 10px; align-items:center; width:100%; min-height:40px; padding:4px 8px; border:0; border-radius:8px; background:none; text-align:left}
+.anni button:hover{background:var(--pan-2)}
+.anni .a{font:500 .9rem var(--f-dati)}
+.anni .v{font:500 .9rem var(--f-dati); text-align:right}
+.anni .b{display:block; width:var(--l); height:6px; border-radius:0 4px 4px 0; background:var(--c)}
+.anni small{display:block; margin-top:2px; font-size:.8rem; line-height:1.3; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+/* Tabella */
+.tab{position:relative; max-height:640px; margin:14px -12px -8px; overflow:auto}
+table{width:100%; border-collapse:separate; border-spacing:0; font-size:.9rem; line-height:1.35}
+th,td{padding:9px 10px; text-align:left}
+td{border-top:1px solid var(--linea)}
+tbody tr:first-child td{border-top:0}
+thead th{position:sticky; top:0; z-index:2; padding-block:0; background:var(--pan-2); font-weight:500; font-size:.84rem; color:var(--ink-2); white-space:nowrap}
+th:first-child{border-radius:8px 0 0 8px} th:last-child{border-radius:0 8px 8px 0}
+th button{min-height:40px; padding:0; border:0; background:none; font-weight:500}
+th button:hover{color:var(--ink); text-decoration:underline; text-underline-offset:4px}
+th[aria-sort]{color:var(--ink)}
+th[aria-sort=descending] button::after{content:" ↓"} th[aria-sort=ascending] button::after{content:" ↑"}
+.n{text-align:right; font-family:var(--f-dati); font-size:.86rem; white-space:nowrap}
+th.n{font-family:inherit; font-size:.84rem}
+td.netto{font-weight:700}
+tbody tr[data-i]{cursor:pointer}
+tbody tr[data-i]:hover td{background:var(--pan-2)}
+td .nome{min-width:230px; padding:0; border:0; background:none; text-align:left; font-weight:500}
+tr:hover .nome{text-decoration:underline; text-underline-offset:3px}
+.tipo{white-space:nowrap}
+.vecchio{color:var(--ritardo); font-weight:700}
+.spark{display:block; width:92px; height:24px; overflow:visible}
+.spark path{fill:none; stroke:var(--ink-2); stroke-width:1.5; stroke-linejoin:round}
+.spark circle{fill:var(--c)}
+
+.note{columns:3 280px; column-gap:40px; margin-top:12px; padding:0; list-style:none; font-size:.93rem; color:var(--ink-2)}
+.note li{break-inside:avoid; margin-bottom:14px; text-wrap:pretty}
+.note b{display:block; color:var(--ink); font-weight:600}
+code{font-family:var(--f-dati); font-size:.88em}
+
+.piede{display:flex; flex-wrap:wrap; gap:8px 28px; padding:22px var(--margine) 34px; border-top:1px solid var(--linea); font-size:.92rem; color:var(--ink-2)}
+.piede p{margin-right:auto}
+.piede a{color:var(--ink)}
+
+/* Scheda del singolo ETF */
+dialog{width:min(860px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); padding:24px; border:1px solid var(--linea); border-radius:12px; background:var(--pan); color:var(--ink)}
+dialog::backdrop{background:rgb(4 12 22/.65)}
+.alto{display:flex; justify-content:space-between; align-items:start; gap:16px}
+.alto h2{font-size:1.3rem}
+.alto button{flex:none; width:40px; height:40px; border:1px solid var(--linea); border-radius:8px; background:none; font-size:1.3rem; line-height:1}
+.alto button:hover{border-color:var(--ink-2)}
+.dati{display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:12px 18px; margin:16px 0 12px}
+.dati dt{font-size:.84rem; color:var(--ink-2)}
+.dati dd{font:500 .98rem var(--f-dati)}
+
+@media(max-width:1080px){:root{--testa:61px}}
+@media(max-width:700px){.percorso{display:none} .marchio{margin-right:auto}}
+@media(max-width:600px){
+  .seg{flex-wrap:wrap; gap:4px 10px} .seg > span{width:100%} .seg button{padding:0 11px}
+  #cerca{flex-basis:100%; max-width:none; font-size:1rem}
+  .pan,.kpi{padding:16px} .tab{margin-inline:-8px} .plot{height:350px}
+}
+@media(max-width:420px){.marchio{font-size:1.25rem} a.comando{padding:0 8px; font-size:13px}}
+@media(max-width:374px){.testata{gap:6px} .marchio{font-size:1.05rem} a.comando{padding:0 5px; font-size:12px} .comando span{display:none}}
+@media print{.testata,.filtri{display:none} .tab{max-height:none}}
+</style>
+</head>
+<body>
+<header class="testata">
+  <a class="marchio" href="./">Bond ETF</a>
+  <span class="percorso" aria-hidden="true">~/progetti/target-maturity-etf</span>
+  <a class="comando" href="https://www.federicogamberini.it/">federicogamberini.it<span aria-hidden="true">&nbsp;↗</span></a>
+  <button class="comando" id="tema" type="button" aria-label="Tema scuro" aria-pressed="false">
+    <svg class="luna" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg>
+    <svg class="sole" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+  </button>
 </header>
 
-<section class="apertura" id="copertina"><div class="pagina-larga apertura-testo">
-  <div>
-    <h1>Target Maturity <em>ETF</em> Planner</h1>
-    <p class="sottotitolo">Quanto rende oggi un ETF obbligazionario a scadenza fissa, tolti costi e tasse: <span data-d="netf">53</span> fondi di <span data-d="nem">5</span> emittenti a confronto, con un nuovo dato ogni giorno lavorativo.</p>
-    <div class="bottoni"><a class="bottone" href="#c1">Vai alla classifica</a><a class="bottone altro" href="https://github.com/FedeGambe/Target_Maturity_ETF_Planner">Codice su GitHub</a></div>
-  </div>
-  <img class="soggetto" src="img/cover_soggetto.svg" alt="">
-</div></section>
-
-<div class="impianto">
-<nav class="indice" id="indice" aria-label="Indice">
-  <div class="titolo">Indice</div>
-  <ol>
-    <li class="gruppo-grigio"><a href="#c0">Sintesi</a></li>
-    <li><a href="#c1">1. Classifica ETF</a></li>
-    <li><a class="link-b" href="#c2">2. Andamento nel tempo</a></li>
-    <li><a href="#c3">3. Curva per scadenza</a></li>
-    <li><a class="link-b" href="#c4">4. Limiti</a></li>
-  </ol>
-</nav>
 <main>
-
-
-<section class="capitolo" id="c0" data-titolo="Sintesi" data-parte=""><h2 data-n="Capitolo 00">Sintesi</h2>
-<p>Un ETF a scadenza fissa compra obbligazioni che scadono tutte nello stesso anno e poi rimborsa il capitale: il rendimento a scadenza (YTM) dice quanto rende tenerlo fino in fondo. Questi sono i valori del <strong data-d="ultimo"></strong>.</p>
-<div class="numeri"><div><b data-d="mnet">–</b><span>miglior rendimento netto, dopo costi e tasse</span></div><div><b data-d="mlordo">–</b><span>miglior rendimento lordo</span></div><div><b data-d="medie">–</b><span>netto medio, corporate e titoli di Stato</span></div><div><b data-d="scad">–</b><span>scadenze coperte</span></div></div>
-<div class="conclusione"><p>Oggi il netto più alto è quello di <strong data-d="mnome"></strong> (scadenza <span data-d="msc"></span>): <span data-d="mnet"></span> dopo il costo annuo del fondo e le tasse. Il conto lascia fuori gli ETF «rolling», che alla scadenza non rimborsano ma ricomprano altri titoli.</p></div></section>
-
-<div class="barra-filtri" id="filtri" role="group" aria-label="Filtri per tabella e grafici">
- <p class="titolo-filtri"><b>Filtri</b> · valgono per la tabella e per tutti i grafici</p>
- <div class="gruppo" data-f="p"><span class="et">Proventi</span><button data-v="" class="on">Tutti</button><button data-v="Acc">Acc</button><button data-v="Dist">Dist</button></div>
- <div class="gruppo" data-f="t"><span class="et">Tipo</span><button data-v="" class="on">Tutti</button><button data-v="Corp">Corp</button><button data-v="Govt">Govt</button></div>
- <div class="gruppo" data-f="b"><span class="et">Scadenza</span><button data-v="" class="on">Tutte</button><button data-v="0-3">0–3 anni</button><button data-v="4-8">4–8 anni</button><button data-v="8+">oltre 8</button></div>
- <div class="gruppo" data-f="r"><span class="et">Rolling</span><button data-v="">Inclusi</button><button data-v="no" class="on">Esclusi</button></div>
- <input id="f-cerca" type="search" placeholder="Cerca nome o emittente…" aria-label="Cerca">
+<div class="intro">
+  <div>
+    <h1>Quanto rende un ETF obbligazionario a scadenza</h1>
+    <p>Compra obbligazioni che scadono tutte nello stesso anno, poi rimborsa il capitale. Qui trovi il rendimento a scadenza di ogni fondo, tolti costi e tasse, aggiornato ogni giorno lavorativo.</p>
+  </div>
+  <dl><div><dt>Dati al</dt><dd data-d="ultimo">–</dd></div><div><dt>Fondi</dt><dd data-d="fondi">–</dd></div><div><dt>Emittenti</dt><dd data-d="emittenti">–</dd></div><div><dt>Rilevazioni</dt><dd data-d="n">–</dd></div></dl>
 </div>
 
-<section class="capitolo parte-a" id="c1" data-titolo="1. Classifica ETF" data-parte="a"><h2 data-n="Capitolo 01">Classifica degli ETF</h2>
-<p>In ordine di rendimento netto: YTM meno il costo annuo (TER), poi le tasse, 12,5% sui titoli di Stato e 26% sui corporate. Clicca su un'intestazione per riordinare, su una riga per vedere lo storico del fondo.</p>
-<dialog id="dlg"><button class="x" aria-label="Chiudi">×</button><h3></h3><div class="meta"></div><div id="g-one"></div></dialog>
-<div class="tabella"><table id="tab"><thead><tr><th>#</th><th data-k="n">ETF</th><th data-k="em">Emittente</th><th data-k="t">Tipo</th><th data-k="p">Prov.</th><th data-k="a">Scad.</th><th data-k="ter" class="num">TER</th><th data-k="lordo" class="num">Lordo</th><th data-k="net" class="num on">Netto</th></tr></thead><tbody></tbody></table></div>
-<div class="pager"><button id="prev" class="bottone-barra">←</button><span id="pag"></span><button id="next" class="bottone-barra">→</button><label>Righe <select id="f-righe"><option>10</option><option>25</option><option value="9999">Tutte</option></select></label></div>
-</section>
+<div class="filtri" role="group" aria-label="Filtri, valgono per tutta la pagina">
+  <div class="seg" role="group" aria-label="Tipo" data-f="t"><span>Tipo</span><div><button type="button" data-v="" aria-pressed="true">Tutti</button><button type="button" data-v="Corp" aria-pressed="false">Corporate</button><button type="button" data-v="Govt" aria-pressed="false">Stato</button></div></div>
+  <div class="seg" role="group" aria-label="Scadenza" data-f="b"><span>Scadenza</span><div><button type="button" data-v="" aria-pressed="true">Tutte</button><button type="button" data-v="0-3" aria-pressed="false">0–3 anni</button><button type="button" data-v="4-8" aria-pressed="false">4–8</button><button type="button" data-v="8+" aria-pressed="false">oltre 8</button></div></div>
+  <div class="seg" role="group" aria-label="Proventi" data-f="p"><span>Proventi</span><div><button type="button" data-v="" aria-pressed="true">Tutti</button><button type="button" data-v="Acc" aria-pressed="false">Acc</button><button type="button" data-v="Dist" aria-pressed="false">Dist</button></div></div>
+  <label class="spunta" title="Alla scadenza non rimborsano: ricomprano altri titoli"><input type="checkbox" id="rolling">Includi rolling</label>
+  <input id="cerca" type="search" placeholder="Nome o ISIN" aria-label="Cerca per nome, emittente o ISIN">
+  <button id="azzera" type="button" hidden>Azzera</button>
+  <span class="conta" id="conta" role="status"></span>
+</div>
 
-<section class="capitolo parte-b" id="c2" data-titolo="2. Andamento nel tempo" data-parte="b"><h2 data-n="Capitolo 02">Andamento del rendimento</h2>
-<p>Rendimento <strong>netto</strong> rilevato ogni giorno. Il primo grafico segue gli <strong>8 migliori ETF</strong> secondo i filtri, il secondo la media di corporate e titoli di Stato.</p>
-<figure><div id="g-top" class="plot"></div></figure>
-<figure><div id="g-avg" class="plot"></div></figure>
-<p class="nota">Trascina per ingrandire, doppio clic per tornare alla vista iniziale, clic sulla legenda per nascondere una serie. Il pulsante «Zoom senza outlier» stringe l'asse sui valori tipici.</p>
-</section>
+<div class="griglia">
+  <section class="pan kpi"><h2>Netto più alto</h2><b id="k-max">–</b><p id="k-max-n"></p></section>
+  <section class="pan kpi corp"><h2><i></i>Corporate, netto medio</h2><b id="k-Corp">–</b><p id="k-Corp-n"></p></section>
+  <section class="pan kpi govt"><h2><i></i>Titoli di Stato, netto medio</h2><b id="k-Govt">–</b><p id="k-Govt-n"></p></section>
+  <section class="pan kpi"><h2>Corporate meno Stato</h2><b id="k-diff">–</b><p id="k-diff-n"></p></section>
 
-<section class="capitolo parte-a" id="c3" data-titolo="3. Curva per scadenza" data-parte="a"><h2 data-n="Capitolo 03">Rendimento per scadenza</h2>
-<p>Ultimo dato: ogni punto è un ETF (passa il mouse per il nome), le linee sono la media per anno di scadenza. Mostra quanto si guadagna allungando la durata e quanto pesa la tassazione agevolata dei titoli di Stato.</p>
-<figure><div id="g-curva" class="plot"></div></figure>
-</section>
+  <section class="pan w8"><h2>Rendimento netto per scadenza</h2><p>Ogni punto è un ETF, la linea è la media dell'anno. Clicca un punto per aprire la scheda.</p><div id="g-curva" class="plot"></div></section>
+  <section class="pan w4"><h2>Il migliore per ogni scadenza</h2><p>Il netto più alto fra i fondi che scadono in quell'anno.</p><ol class="anni" id="anni"></ol></section>
 
-<section class="capitolo parte-b" id="c4" data-titolo="4. Limiti" data-parte="b"><h2 data-n="Capitolo 04">Come leggere i dati</h2>
-<ul><li>Lo <strong>YTM</strong> è quello del giorno di estrazione, non una promessa di rendimento.</li><li>Il netto è <code>(YTM − TER) × (1 − aliquota)</code>; le aliquote sono in <code>src/scripts/config.toml</code>.</li><li>Lo storico è breve: <span data-d="n"></span> rilevazioni dal <span data-d="primo"></span>, con movimenti di pochi centesimi di punto.</li><li>Le letture sbagliate non entrano nei grafici: <span data-d="scarti"></span> valori a zero, o crollati per un giorno solo e subito rientrati, sono trattati come dati mancanti. Nella media il valore mancante è sostituito dall'ultimo valido.</li><li>Strumento personale di studio, non consulenza finanziaria.</li></ul></section>
+  <section class="pan"><h2>Classifica</h2><p>Netto = rendimento lordo meno costo annuo (TER), meno tasse. La variazione è in punti percentuali dal <span data-d="primo">–</span>.</p>
+    <div class="tab" tabindex="0" role="region" aria-label="Classifica degli ETF"><table><thead><tr>
+      <th>#</th><th data-k="n"><button>ETF</button></th><th data-k="em"><button>Emittente</button></th><th data-k="t"><button>Tipo</button></th><th data-k="p"><button>Proventi</button></th><th data-k="sca"><button>Scadenza</button></th>
+      <th data-k="ter" class="n"><button>TER</button></th><th data-k="lordo" class="n"><button>Lordo</button></th><th data-k="net" class="n" aria-sort="descending"><button>Netto</button></th><th data-k="var" class="n"><button>Variazione</button></th><th>Andamento</th><th data-k="gg" class="n"><button>Dato del</button></th>
+    </tr></thead><tbody id="righe"><tr><td colspan="12">Carico i dati…</td></tr></tbody></table></div>
+  </section>
 
-<footer><p>Dati: data/yield_etf.csv · aggiornato al <span data-d="ultimo"></span> · non è consulenza finanziaria</p><p><a class="firma" href="https://www.federicogamberini.it/progetti/"><svg viewBox="0 0 341.61 344.35" width="28" height="28" aria-hidden="true"><path fill="var(--c2)" d="M305.77,314.84c-1.08-1.67-1.77-2.62-2.34-3.65c-3.02-5.39-5.94-10.83-9.02-16.18c-17.29-30.05-43.07-48.09-77.1-54.5 c-17.79-3.35-35.74-5.17-53.8-6.14c-21.84-1.18-43.73-1.99-65.32-6c-9.5-1.76-18.94-3.73-27.98-7.29 c-8.04-3.16-15.26-7.61-21.27-13.87c-13.08-13.63-15.82-29.73-10.89-47.44c2.89-10.41,8.84-18.71,17.92-24.85 c10.62-7.18,21.95-12.65,34.39-15.81c2.06-0.52,4.09-1.18,6.13-1.81c0.3-0.09,0.56-0.34,1.29-0.81 c-9.36-6.59-18.86-12.66-27.69-21.06c10.9-3.7,21.14-6.76,31.45-9.97c0.99,1.14,1.81,2.04,2.59,2.97 c13.91,16.46,31.6,23.71,53.08,22.12c16.35-1.21,30.14-7.47,40.84-20.05c6.12-7.19,10.46-15.41,13.36-24.36 c1.45-4.47,2.43-9.1,3.59-13.66c0.36-1.4,0.63-2.83,1-4.55c18.56-6.79,37.16-13.59,56.5-20.67c-0.23,2.67-0.22,4.76-0.61,6.76 c-8.53,44.01-33.56,73.26-77.08,85.81c-16.26,4.69-32.94,6.71-49.81,7.55c-15.23,0.76-30.52,1.1-45.49,4.59 c-7.02,1.64-13.98,3.55-20.22,7.22c-3.33,1.96-6.64,4.34-9.17,7.23c-7.64,8.72-5.53,19.97,4.64,25.58 c6.25,3.45,13.13,5.38,20.15,6.33c10.45,1.41,20.95,2.44,31.45,3.35c14.2,1.23,28.42,2.13,42.62,3.29 c13.31,1.09,26.63,2.08,39.89,3.6c15.86,1.82,31.55,4.74,46.46,10.71c32.06,12.85,49.3,37.31,54.57,70.78 c2.14,13.57,1.06,27.09-2.51,40.38C307.06,311.7,306.51,312.88,305.77,314.84z"/></svg><span>Federico Gamberini</span></a></p></footer>
+  <section class="pan w5"><h2>Media per tipo di emittente</h2><p>Netto medio giornaliero dei fondi selezionati.</p><div id="g-media" class="plot"></div></section>
+  <section class="pan w7"><h2>I cinque migliori nel tempo</h2><p>Netto giornaliero. Le classi Acc e Dist dello stesso fondo contano una volta sola.</p><div id="g-top" class="plot"></div></section>
+
+  <section class="pan"><h2>Come leggere i dati</h2>
+    <ul class="note">
+      <li><b>Non è una promessa</b>Il rendimento a scadenza (YTM) è quello del giorno di rilevazione e cambia ogni giorno.</li>
+      <li><b>Calcolo del netto</b><code>(YTM − TER) × (1 − aliquota)</code>, con aliquota del 12,5% sui titoli di Stato e del 26% sui corporate.</li>
+      <li><b>Storico breve</b><span data-d="n">–</span> rilevazioni dal <span data-d="primo">–</span>: i movimenti sono spesso di pochi centesimi di punto.</li>
+      <li><b>Letture sbagliate escluse</b><span data-d="scarti">–</span> valori a zero, o saltati per un giorno solo, valgono come dati mancanti. Nella media il valore mancante è sostituito dall'ultimo valido.</li>
+      <li><b>ETF rolling</b>Alla scadenza non rimborsano ma ricomprano altri titoli, quindi di partenza sono esclusi.</li>
+      <li><b>Dato in ritardo</b>Se l'emittente non pubblica l'ultimo valore, la pagina usa il precedente e ne mostra la data in ocra.</li>
+    </ul></section>
+</div>
 </main>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js" charset="utf-8"></script>
+
+<footer class="piede"><p>Strumento personale di studio, non è consulenza finanziaria.</p><a href="https://github.com/FedeGambe/Target_Maturity_ETF_Planner">Codice su GitHub</a><a href="https://www.federicogamberini.it/progetti/">Altri progetti di Federico Gamberini</a></footer>
+
+<dialog id="dlg" aria-labelledby="dlg-t"><div class="alto"><h2 id="dlg-t"></h2><button type="button" aria-label="Chiudi">×</button></div><dl class="dati"></dl><a id="dlg-l" target="_blank" rel="noopener">Scheda su justETF ↗</a><div id="g-uno" class="plot"></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js"></script>
 <script>
-const $ = id => document.getElementById(id);
-const barra = $("barra"), copertina = $("copertina");
-const filtri = $("filtri"), desktop = matchMedia("(min-width:900px)");
-function misuraFiltri() { document.documentElement.style.setProperty("--h-filtri", desktop.matches ? filtri.offsetHeight + 10 + "px" : "0px"); }  // il filtro è sticky: gli scroll agli anchor devono stare sotto
-new ResizeObserver(misuraFiltri).observe(filtri); desktop.addEventListener("change", misuraFiltri); misuraFiltri();
-const capitoli = [...document.querySelectorAll(".capitolo")], voci = [...document.querySelectorAll(".indice a")];
-let inCoda = false;
-function aggiornaBarra() {
-  inCoda = false;
-  const y = scrollY, hc = copertina.offsetHeight, hb = barra.offsetHeight, soglia = hb + (desktop.matches ? filtri.offsetHeight + 10 : 0) + 40;
-  barra.classList.toggle("compatta", y > hc - hb * 2);
-  const max = document.documentElement.scrollHeight - innerHeight;
-  let cap = null;
-  for (const c of capitoli) if (c.getBoundingClientRect().top <= soglia) cap = c;
-  if (y >= max - 2) cap = capitoli.at(-1);  // in fondo l'ultimo capitolo non arriva in cima
-  voci.forEach(a => a.classList.toggle("attivo", !!cap && a.getAttribute("href") === "#" + cap.id));
-  barra.dataset.parte = cap ? cap.dataset.parte : "";
-  barra.style.setProperty("--avanzamento", max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
-}
-addEventListener("scroll", () => { if (!inCoda) { inCoda = true; requestAnimationFrame(aggiornaBarra); } }, {passive: true});
-addEventListener("resize", aggiornaBarra);
-aggiornaBarra();
-
-const indice = $("indice"), apri = $("apri-indice");
-function mostraIndice(on) { indice.classList.toggle("aperto", on); apri.setAttribute("aria-expanded", on); }
-apri.addEventListener("click", () => mostraIndice(!indice.classList.contains("aperto")));
-indice.addEventListener("click", e => { if (e.target.closest("a")) mostraIndice(false); });
-addEventListener("keydown", e => { if (e.key === "Escape") mostraIndice(false); });
-
+const $ = id => document.getElementById(id), radice = document.documentElement;
+const segnaTema = () => $("tema").setAttribute("aria-pressed", radice.dataset.theme === "dark");
 $("tema").addEventListener("click", () => {
-  const r = document.documentElement, scuro = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  r.dataset.theme = scuro ? "light" : "dark";
-  try { localStorage.theme = r.dataset.theme } catch {}
+  radice.dataset.theme = radice.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.theme = radice.dataset.theme; } catch { /* navigazione privata */ }
+  segnaTema();
 });
+segnaTema();
 
+fetch("dati.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(avvia)
+  .catch(e => { console.error(e); $("righe").innerHTML = '<tr><td colspan="12">I dati non si sono caricati. Ricarica la pagina per riprovare.</td></tr>'; });
 
-fetch("dati.json").then(r=>r.json()).then(D=>{const E=D.etfs;
-const it=s=>s.split("-").reverse().join("/"), v={ultimo:it(D.iso.at(-1)),primo:it(D.iso[0]),n:D.iso.length};
-// letture sbagliate della fonte: uno zero, o un salto di un giorno solo tra due valori vicini tra loro, vale come dato mancante
-let scarti=0;
-E.forEach(e=>{const y=e.y.map(x=>x===0?(scarti++,null):x);
-  e.y=y.map((x,i)=>{if(x==null)return x; const a=y.slice(0,i).findLast(z=>z!=null), b=y.slice(i+1).find(z=>z!=null);
-    if(a==null||b==null||Math.abs(a-b)>1)return x; const m=(a+b)/2; if(Math.abs(x-m)<=Math.max(.8,m*.25))return x; scarti++; return null;});
-  e.ny=e.y.map(x=>x==null?null:(x-e.ter)*(1-D.aliq[e.t]));});
-E.forEach(e=>{e.lordo=e.y.findLast(v=>v!=null);  // ultimo dato valido: un buco nell’ultima rilevazione non deve diventare 0 (null−TER = netto negativo)
-  e.net=(e.lordo-e.ter)*(1-D.aliq[e.t]); const n=e.a-D.base; e.b=n<=3?"0-3":n<=8?"4-8":"8+";});
-const pc=x=>x.toFixed(2).replace(".",",")+"%";
-{const F=E.filter(e=>!/rolling/i.test(e.n)), max=k=>F.reduce((a,b)=>b[k]>a[k]?b:a), m=max("net"), med=t=>{const f=F.filter(e=>e.t===t); return f.reduce((s,e)=>s+e.net,0)/f.length;}, anni=E.map(e=>e.a);
-Object.assign(v,{netf:E.length,nem:new Set(E.map(e=>e.em)).size,mnet:pc(m.net),mnome:m.n,msc:m.sc,mlordo:pc(max("lordo").lordo),medie:pc(med("Corp")).slice(0,-1)+" · "+pc(med("Govt")),scad:Math.min(...anni)+"–"+Math.max(...anni),scarti});
-document.querySelectorAll("[data-d]").forEach(s=>s.textContent=v[s.dataset.d]);}
-const S={p:"",t:"",b:"",q:"",r:"no",k:"net",asc:false,pg:0,n:10};
-function filtrati(){const q=S.q.toLowerCase();
-  return E.filter(e=>(!S.p||e.p===S.p)&&(!S.t||e.t===S.t)&&(!S.b||e.b===S.b)&&(!S.r||!/rolling/i.test(e.n))&&(!q||(e.n+" "+e.em).toLowerCase().includes(q)))
-   .sort((a,b)=>{const x=a[S.k],y=b[S.k],r=typeof x==="string"?x.localeCompare(y):x-y; return S.asc?r:-r;});}
-// Colori dei grafici dal tema: si rileggono a ogni disegno, il pulsante Tema ridisegna
-let CT, PAL, GR, base;
-function colori(){const v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(), scuro=document.documentElement.dataset.theme==="dark";
-  PAL=scuro?["#f08a6e","#8fc3e0","#e8765a","#9db4f0","#c9a8e8","#a6d96a","#f4a6c0","#d9d9d9"]:["#d1492e","#1d6fa5","#e07b39","#4f63c9","#8a52bd","#3f8a22","#c84c80","#6b6b6b"];
-  CT={Corp:PAL[0],Govt:PAL[1]}; GR=scuro?"rgba(255,255,255,.1)":"rgba(0,0,0,.08)";
-  base={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",font:{color:v("--ink-2"),family:'"Instrument Sans",system-ui,sans-serif',size:11},
-  margin:{l:58,r:18,t:46,b:60},legend:{orientation:"h",y:-.18},modebar:{orientation:"h",bgcolor:"rgba(0,0,0,0)",color:v("--ink-3"),activecolor:v("--ink")},hovermode:"x unified",hoverlabel:{bgcolor:v("--surface"),bordercolor:v("--ink"),namelength:-1,align:"left",font:{size:13,color:v("--ink"),family:'"Instrument Sans",system-ui,sans-serif'}}};}
-const cfg={responsive:true,displaylogo:false,displayModeBar:true,scrollZoom:false,modeBarButtonsToRemove:["select2d","lasso2d","zoomIn2d","zoomOut2d","autoScale2d"]};
-// zoom robusto: asse y sui baffi di Tukey [Q1 − K·IQR, Q3 + K·IQR] delle serie visibili, gli outlier finiscono fuori vista
-function quantile(a,q){const p=(a.length-1)*q, i=Math.floor(p); return a[i]+((a[i+1]??a[i])-a[i])*(p-i);}
-const zoomIQR=k=>({name:"zoomIQR",title:"Zoom senza outlier (Q1–Q3 ± "+String(k).replace(".",",")+"·IQR) · doppio clic per tornare",
-  icon:{width:1000,height:1000,path:"M100 250h800v70H100zM100 680h800v70H100zM300 400h400v200H300z"},
-  click(gd){const v=gd.data.filter(t=>t.visible!=="legendonly").flatMap(t=>t.y).filter(Number.isFinite).sort((a,b)=>a-b); if(v.length<4)return;
-    const q1=quantile(v,.25), q3=quantile(v,.75), iqr=q3-q1, pad=Math.max(iqr*k,iqr*.1,.01);
-    Plotly.relayout(gd,{"yaxis.range":[q1-pad,q3+pad]});}});
-const cfgIQR=k=>({...cfg,modeBarButtonsToAdd:[zoomIQR(k)]});  // k = margine in IQR: più alto, più tollerante; 0 = solo Q1–Q3
-function plot(id,tr,o,c=cfg){const L={...base,...o,xaxis:{gridcolor:GR,...(o.xaxis||{})},yaxis:{gridcolor:GR,ticksuffix:"%",tickformat:".2f",zeroline:false,...(o.yaxis||{})}};
-  if(!tr.length)L.annotations=[{text:"Nessun dato con questi filtri",showarrow:false,x:.5,y:.5,xref:"paper",yref:"paper"}];
-  Plotly.react(id,tr,L,c);}
-function grafici(L){
-  colori();
-  const top=L.slice().sort((a,b)=>b.net-a.net).slice(0,8);
-  plot("g-top",top.map((e,i)=>({x:D.iso,y:e.ny,connectgaps:true,type:"scatter",mode:"lines+markers",name:e.n.replace(/ UCITS ETF.*/,"")+" ("+e.p+")",line:{color:PAL[i],width:1.5},marker:{size:4},hoverlabel:{bordercolor:PAL[i]},hovertemplate:"<b>%{fullData.name}</b><br>%{x|%d/%m/%Y}: %{y:.2f}%<extra></extra>"})),
-    {hovermode:"closest",xaxis:{type:"date",tickformat:"%d/%m"},margin:{...base.margin,b:110},legend:{orientation:"h",y:-.25}},cfgIQR(3));
-  const med=["Corp","Govt"].map(t=>{const f=L.filter(e=>e.t===t).map(e=>{let u=e.ny.find(x=>x!=null); return {ny:e.ny.map(x=>u=x??u)};}); if(!f.length)return null;
-    return {x:D.iso,y:D.iso.map((_,i)=>f.reduce((s,e)=>s+e.ny[i],0)/f.length),type:"scatter",mode:"lines+markers",name:t+" (media di "+f.length+" ETF)",line:{color:CT[t],width:1.6},hovertemplate:"%{y:.2f}%"};}).filter(Boolean);
-  plot("g-avg",med,{xaxis:{type:"date",tickformat:"%d/%m"}},cfgIQR(1.5));
-  const tr=[]; for(const t of ["Corp","Govt"]){const f=L.filter(e=>e.t===t); if(!f.length)continue;
-    tr.push({x:f.map(e=>e.a),y:f.map(e=>e.net),text:f.map(e=>e.n+" ("+e.p+")"),type:"scatter",mode:"markers",name:t+" ETF",marker:{color:CT[t],size:8,opacity:.5},hovertemplate:"%{text}<br>%{y:.2f}%<extra></extra>"});
-    const m={}; f.forEach(e=>(m[e.a]??=[]).push(e.net)); const ys=Object.keys(m).sort();
-    tr.push({x:ys.map(Number),y:ys.map(a=>m[a].reduce((x,y)=>x+y)/m[a].length),type:"scatter",mode:"lines",name:t+" media",line:{color:CT[t],width:1.6},hovertemplate:"media %{y:.2f}%<extra></extra>"});}
-  plot("g-curva",tr,{hovermode:"closest",xaxis:{dtick:1,tickformat:"d"}});}
-function tabella(){const L=filtrati(), np=Math.max(1,Math.ceil(L.length/S.n)); S.pg=Math.min(S.pg,np-1);
-  $("tab").tBodies[0].innerHTML=L.slice(S.pg*S.n,(S.pg+1)*S.n).map((e,i)=>`<tr data-i="${e.isin}" tabindex="0"><td>${S.pg*S.n+i+1}</td><td>${e.n}</td><td>${e.em}</td><td><span class="badge ${e.t.toLowerCase()}">${e.t}</span></td><td>${e.p}</td><td>${e.sc}</td><td class="num">${pc(e.ter)}</td><td class="num">${pc(e.lordo)}</td><td class="num netto">${pc(e.net)}</td></tr>`).join("")||'<tr><td colspan="9">Nessun ETF con questi filtri.</td></tr>';
-  $("pag").textContent=`${L.length} ETF · pagina ${S.pg+1}/${np}`; $("prev").disabled=S.pg==0; $("next").disabled=S.pg>=np-1;
-  grafici(L);}
-const dlg=$("dlg");
-function apriEtf(isin){const e=E.find(x=>x.isin===isin); if(!e)return; colori();
-  dlg.querySelector("h3").textContent=e.n;
-  dlg.querySelector(".meta").innerHTML=`<span>ISIN <b>${e.isin}</b></span><span>${e.em} · ${e.t} · ${e.p} · scad. ${e.sc}</span><span>TER ${pc(e.ter)} · lordo ${pc(e.lordo)} · netto ${pc(e.net)}</span><a href="https://www.justetf.com/it/etf-profile.html?isin=${e.isin}" target="_blank" rel="noopener">Scheda su justETF ↗</a>`;
-  dlg.showModal();
-  plot("g-one",[{x:D.iso,y:e.y,name:"Lordo",line:{color:PAL[1]}},{x:D.iso,y:e.ny,name:"Netto (dopo TER e tasse)",line:{color:PAL[0]}}].map(t=>({...t,type:"scatter",mode:"lines+markers",marker:{size:4},connectgaps:true,hovertemplate:"%{x|%d/%m/%Y}: %{y:.2f}%"})),{xaxis:{type:"date",tickformat:"%d/%m"}});
-  requestAnimationFrame(()=>Plotly.Plots.resize("g-one"));}  // la prima volta Plotly misura il contenitore prima del layout finale
-$("tab").tBodies[0].onclick=ev=>{const r=ev.target.closest("tr[data-i]"); if(r)apriEtf(r.dataset.i);};
-$("tab").tBodies[0].onkeydown=ev=>{if(ev.key==="Enter"&&ev.target.dataset.i)apriEtf(ev.target.dataset.i);};
-dlg.querySelector(".x").onclick=()=>dlg.close(); dlg.onclick=ev=>{if(ev.target===dlg)dlg.close();};
-document.querySelectorAll(".gruppo[data-f] button").forEach(b=>b.onclick=()=>{const g=b.parentNode; g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x==b)); S[g.dataset.f]=b.dataset.v; S.pg=0; tabella();});
-$("f-cerca").oninput=e=>{S.q=e.target.value;S.pg=0;tabella();};
-$("f-righe").onchange=e=>{S.n=+e.target.value;S.pg=0;tabella();};
-$("prev").onclick=()=>{S.pg--;tabella();}; $("next").onclick=()=>{S.pg++;tabella();};
-document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const k=th.dataset.k; S.asc=S.k==k?!S.asc:["n","em","t","p","a","ter"].includes(k); S.k=k;
-  document.querySelectorAll("th[data-k]").forEach(x=>{x.classList.toggle("on",x==th); x.classList.toggle("asc",x==th&&S.asc);}); tabella();});
-tabella();
-$("tema").addEventListener("click", tabella);
-});
+function avvia(D) {
+  const E = D.etfs, TIPI = ["Corp", "Govt"], NOMI = {Corp: "Corporate", Govt: "Stato"};
+  const num = x => x.toFixed(2).replace(".", ",").replace("-", "−"), pc = x => num(x) + "%", segno = x => (num(x) === "0,00" || num(x) === "−0,00" ? "0,00" : (x > 0 ? "+" : "") + num(x));
+  const it = s => s.split("-").reverse().join("/");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+  const corto = e => e.n.replace(/\s*\[?UCITS ETF.*/i, "");
+  const rolling = e => /rolling/i.test(e.n);
+
+  // letture sbagliate della fonte: uno zero, o un salto di un giorno solo tra due valori vicini tra loro, vale come dato mancante
+  let scarti = 0;
+  for (const e of E) {
+    const y = e.y.map(x => x === 0 ? (scarti++, null) : x);
+    e.y = y.map((x, i) => {
+      if (x == null) return x;
+      const a = y.slice(0, i).findLast(z => z != null), b = y.slice(i + 1).find(z => z != null);
+      if (a == null || b == null || Math.abs(a - b) > 1) return x;
+      const m = (a + b) / 2;
+      if (Math.abs(x - m) <= Math.max(.8, m * .25)) return x;
+      scarti++; return null;
+    });
+    const netto = x => x == null ? null : (x - e.ter) * (1 - D.aliq[e.t]);
+    e.ny = e.y.map(netto);
+    const u = e.y.findLastIndex(x => x != null);  // ultimo dato valido: un buco nell'ultima rilevazione non deve diventare 0
+    e.lordo = e.y[u]; e.net = netto(e.lordo); e.gg = D.iso[u]; e.var = e.net - e.ny.find(x => x != null);
+    e.sca = e.sc.split("/").reverse().join("-");
+    const anni = e.a - D.base; e.b = anni <= 3 ? "0-3" : anni <= 8 ? "4-8" : "8+";
+  }
+  const v = {ultimo: it(D.iso.at(-1)), primo: it(D.iso[0]), n: D.iso.length, fondi: E.length, emittenti: new Set(E.map(e => e.em)).size, scarti};
+  document.querySelectorAll("[data-d]").forEach(s => s.textContent = v[s.dataset.d]);
+
+  const VUOTO = {p: "", t: "", b: "", q: "", r: false}, S = {...VUOTO, k: "net", asc: false};
+  function filtrati() {
+    const q = S.q.trim().toLowerCase();
+    return E.filter(e => (!S.p || e.p === S.p) && (!S.t || e.t === S.t) && (!S.b || e.b === S.b) && (S.r || !rolling(e)) && (!q || `${e.n} ${e.em} ${e.isin}`.toLowerCase().includes(q)))
+      .sort((a, b) => { const x = a[S.k], y = b[S.k], r = typeof x === "string" ? x.localeCompare(y) : x - y; return S.asc ? r : -r; });
+  }
+  const media = a => a.reduce((s, x) => s + x, 0) / a.length;
+  // media giornaliera del netto, con i buchi riempiti dall'ultimo valore valido: l'ultimo punto coincide con il riquadro in alto
+  function serieMedia(L) {
+    const piene = L.map(e => { let u = e.ny.find(x => x != null); return e.ny.map(x => u = x ?? u); });
+    return D.iso.map((_, i) => media(piene.map(y => y[i])));
+  }
+
+  /* Grafici. I colori si rileggono dal tema a ogni disegno */
+  const css = n => getComputedStyle(radice).getPropertyValue(n).trim();
+  function quantile(a, q) { const p = (a.length - 1) * q, i = Math.floor(p); return a[i] + ((a[i + 1] ?? a[i]) - a[i]) * (p - i); }
+  // zoom robusto: asse y su [Q1 − k·IQR, Q3 + k·IQR] delle serie visibili, gli outlier finiscono fuori vista
+  const zoomIQR = k => ({name: "zoomIQR", title: "Zoom senza outlier · doppio clic per tornare",
+    icon: {width: 1000, height: 1000, path: "M100 250h800v70H100zM100 680h800v70H100zM300 400h400v200H300z"},
+    click(gd) {
+      const v = gd.data.filter(t => t.visible !== "legendonly").flatMap(t => t.y).filter(Number.isFinite).sort((a, b) => a - b);
+      if (v.length < 4) return;
+      const q1 = quantile(v, .25), q3 = quantile(v, .75), iqr = q3 - q1, pad = Math.max(iqr * k, .01);
+      Plotly.relayout(gd, {"yaxis.range": [q1 - pad, q3 + pad]});
+    }});
+  function disegna(id, tr, o = {}, k) {
+    if (!window.Plotly) { $(id).textContent = "Il grafico non si è caricato: i valori sono nella classifica."; return; }
+    const testo = {family: css("--f-testo"), size: 13, color: css("--ink-2")}, mono = {...testo, family: css("--f-dati"), size: 12}, linea = css("--linea");
+    Plotly.react(id, tr, {
+      paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: testo, margin: {l: 52, r: 14, t: 34, b: 34}, hovermode: "closest", dragmode: matchMedia("(pointer:coarse)").matches ? false : "zoom",
+      legend: {orientation: "h", x: 0, y: -.12, yanchor: "top", font: {...testo, size: stretto.matches ? 11 : 13, color: css("--ink")}},
+      hoverlabel: {bgcolor: css("--pan"), bordercolor: css("--bordo"), align: "left", namelength: -1, font: {...testo, color: css("--ink")}},
+      modebar: {orientation: "h", bgcolor: "rgba(0,0,0,0)", color: css("--bordo"), activecolor: css("--ink")},
+      annotations: tr.length ? [] : [{text: "Nessun ETF con questi filtri", showarrow: false, x: .5, y: .5, xref: "paper", yref: "paper"}],
+      ...o,
+      xaxis: {gridcolor: "rgba(0,0,0,0)", linecolor: css("--bordo"), showline: true, zeroline: false, tickfont: mono, ...o.xaxis},
+      yaxis: {gridcolor: linea, zeroline: false, ticksuffix: "%", tickformat: ".2f", tickfont: mono},
+      separators: ",.",
+    }, {responsive: true, displaylogo: false, displayModeBar: true, modeBarButtonsToRemove: ["select2d", "lasso2d", "zoomIn2d", "zoomOut2d", "autoScale2d", "pan2d"], modeBarButtonsToAdd: k ? [zoomIQR(k)] : []});
+  }
+  const stretto = matchMedia("(max-width:600px)");
+  const giorni = () => ({xaxis: {type: "date", tickformat: "%d/%m", nticks: stretto.matches ? 4 : 7, tickangle: 0}});
+  const linea = (x, y, name, color, extra = {}) => ({x, y, name, type: "scatter", mode: "lines", connectgaps: true, line: {color, width: 2}, hovertemplate: "%{x|%d/%m/%Y}: <b>%{y:.2f}%</b><extra>%{fullData.name}</extra>", ...extra});
+
+  function grafici(L) {
+    const curva = [];
+    for (const t of TIPI) {
+      const f = L.filter(e => e.t === t), anni = [...new Set(f.map(e => e.a))].sort();
+      if (!f.length) continue;
+      const colore = css("--" + t.toLowerCase());
+      curva.push(linea(anni, anni.map(a => media(f.filter(e => e.a === a).map(e => e.net))), NOMI[t] + ", media", colore, {hovertemplate: "%{x}, media <b>%{y:.2f}%</b><extra></extra>"}));
+      curva.push({x: f.map(e => e.a), y: f.map(e => e.net), text: f.map(e => `${esc(corto(e))} (${e.p})`), customdata: f.map(e => e.isin), type: "scatter", mode: "markers", name: NOMI[t], marker: {color: colore, size: 10, symbol: t === "Corp" ? "circle" : "diamond", line: {color: css("--pan"), width: 1.5}}, hovertemplate: "%{text}<br><b>%{y:.2f}%</b> netto<extra></extra>"});
+    }
+    disegna("g-curva", curva, {xaxis: {dtick: stretto.matches ? 2 : 1, tickformat: "d", tickangle: 0}});
+
+    disegna("g-media", TIPI.flatMap(t => { const f = L.filter(e => e.t === t); return f.length ? [linea(D.iso, serieMedia(f), `${NOMI[t]} (${f.length} ETF)`, css("--" + t.toLowerCase()))] : []; }), {...giorni(), hovermode: "x unified"}, 1.5);
+
+    const visti = new Set(), top = [...L].sort((a, b) => b.net - a.net).filter(e => { const k = [e.em, e.a, e.lordo, e.ter].join(); return !visti.has(k) && visti.add(k); }).slice(0, 5);
+    disegna("g-top", top.map((e, i) => linea(D.iso, e.ny, esc(corto(e).replace(/ Term €| (Target|Fixed) Maturity/, "")), css("--s" + (i + 1)))), giorni(), 3);
+  }
+
+  function riquadri(L) {
+    const m = L.length && L.reduce((a, b) => b.net > a.net ? b : a);
+    $("k-max").textContent = m ? pc(m.net) : "–";
+    $("k-max-n").textContent = m ? `${corto(m)}, scadenza ${m.sc}` : "Nessun ETF con questi filtri";
+    const med = {};
+    for (const t of TIPI) {
+      const f = L.filter(e => e.t === t);
+      if (f.length) { const s = serieMedia(f); med[t] = {net: s.at(-1), lordo: media(f.map(e => e.lordo)), var: s.at(-1) - s[0]}; }
+      $("k-" + t).textContent = med[t] ? pc(med[t].net) : "–";
+      $(`k-${t}-n`).textContent = med[t] ? `${segno(med[t].var)} punti dal ${v.primo}` : "Nessun ETF con questi filtri";
+    }
+    const due = med.Corp && med.Govt, diff = k => +med.Corp[k].toFixed(2) - +med.Govt[k].toFixed(2);  // sui valori arrotondati, così torna con quelli mostrati
+    $("k-diff").textContent = due ? segno(diff("net")) : "–";
+    $("k-diff-n").textContent = due ? `punti netti; al lordo ${segno(diff("lordo"))}, prima di costi e tasse` : "Servono entrambi i tipi";
+  }
+
+  function migliori(L) {
+    const per = {};
+    for (const e of L) if (!per[e.a] || e.net > per[e.a].net) per[e.a] = e;
+    const max = Math.max(...Object.values(per).map(e => e.net));
+    $("anni").innerHTML = Object.values(per).map(e => `<li><button type="button" class="${e.t.toLowerCase()}" data-i="${e.isin}"><span class="a">${e.a}</span><span><span class="b" style="--l:${Math.max(0, e.net / max * 100).toFixed(1)}%"></span><small>${NOMI[e.t]}, ${esc(e.em)}</small></span><span class="v">${pc(e.net)}</span></button></li>`).join("") || "<li>Nessun ETF con questi filtri.</li>";
+  }
+
+  function spark(e) {
+    const p = e.ny.map((y, i) => [i, y]).filter(q => q[1] != null), ys = p.map(q => q[1]), lo = Math.min(...ys), alt = Math.max(...ys) - lo || 1;
+    const xy = p.map(([i, y]) => [(i / (D.iso.length - 1) * 88).toFixed(1), (21 - (y - lo) / alt * 18).toFixed(1)]);
+    return `<svg class="spark" viewBox="0 0 92 24" aria-hidden="true"><path d="M${xy.map(q => q.join(" ")).join("L")}"/><circle cx="${xy.at(-1)[0]}" cy="${xy.at(-1)[1]}" r="3"/></svg>`;
+  }
+  function tabella(L) {
+    $("righe").innerHTML = L.map((e, i) => `<tr data-i="${e.isin}" class="${e.t.toLowerCase()}"><td class="n">${i + 1}</td><td><button type="button" class="nome">${esc(e.n)}</button></td><td>${esc(e.em)}</td><td class="tipo"><i></i>${NOMI[e.t]}</td><td>${e.p}</td><td class="n" style="text-align:left">${e.sc}</td><td class="n">${pc(e.ter)}</td><td class="n">${pc(e.lordo)}</td><td class="n netto">${pc(e.net)}</td><td class="n">${segno(e.var)}</td><td>${spark(e)}</td><td class="n${e.gg < D.iso.at(-1) ? " vecchio" : ""}">${it(e.gg).slice(0, 5)}</td></tr>`).join("")
+      || '<tr><td colspan="12">Nessun ETF con questi filtri. Prova ad azzerarli.</td></tr>';
+  }
+
+  function aggiorna() {
+    const L = filtrati();
+    $("conta").textContent = `${L.length} di ${E.length} ETF`;
+    $("azzera").hidden = Object.keys(VUOTO).every(k => S[k] === VUOTO[k]);
+    riquadri(L); migliori(L); tabella(L); grafici(L);
+  }
+
+  /* Scheda del singolo ETF */
+  const dlg = $("dlg");
+  let aperto;
+  function graficoUno() { disegna("g-uno", [linea(D.iso, aperto.y, "Lordo", css("--bordo")), linea(D.iso, aperto.ny, "Netto", css("--" + aperto.t.toLowerCase()))], {...giorni(), hovermode: "x unified"}); }
+  function apri(isin) {
+    const e = aperto = E.find(x => x.isin === isin);
+    if (!e) return;
+    $("dlg-t").textContent = e.n;
+    dlg.querySelector("dl").innerHTML = [["ISIN", e.isin], ["Emittente", e.em], ["Tipo", NOMI[e.t]], ["Proventi", e.p], ["Scadenza", e.sc], ["TER", pc(e.ter)], ["Lordo", pc(e.lordo)], ["Netto", pc(e.net)], ["Dato del", it(e.gg)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("");
+    $("dlg-l").href = `https://www.justetf.com/it/etf-profile.html?isin=${e.isin}`;
+    dlg.showModal();
+    graficoUno();
+  }
+  dlg.querySelector("button").onclick = () => dlg.close();
+  dlg.onclick = ev => { if (ev.target === dlg) dlg.close(); };
+  for (const id of ["righe", "anni"]) $(id).onclick = ev => { const r = ev.target.closest("[data-i]"); if (r) apri(r.dataset.i); };
+
+  /* Comandi */
+  const premi = b => b.closest(".seg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { premi(b); S[b.closest(".seg").dataset.f] = b.dataset.v; aggiorna(); });
+  $("cerca").oninput = e => { S.q = e.target.value; aggiorna(); };
+  $("rolling").onchange = e => { S.r = e.target.checked; aggiorna(); };
+  $("azzera").onclick = () => { Object.assign(S, VUOTO); $("cerca").value = ""; $("rolling").checked = false; document.querySelectorAll('.seg button[data-v=""]').forEach(premi); aggiorna(); $("cerca").focus(); };
+  const colonne = document.querySelectorAll("th[data-k]");
+  colonne.forEach(th => th.firstChild.onclick = () => {
+    const k = th.dataset.k;
+    S.asc = S.k === k ? !S.asc : !["lordo", "net", "var", "gg"].includes(k); S.k = k;
+    colonne.forEach(x => x === th ? x.setAttribute("aria-sort", S.asc ? "ascending" : "descending") : x.removeAttribute("aria-sort"));
+    tabella(filtrati());
+  });
+  $("tema").addEventListener("click", () => { grafici(filtrati()); if (dlg.open) graficoUno(); });
+
+  stretto.addEventListener("change", () => grafici(filtrati()));
+
+  aggiorna();
+  if (window.Plotly) $("g-curva").on("plotly_click", ev => { const i = ev.points[0].customdata; if (i) apri(i); });
+}
 </script>
-
+</body>
 </html>

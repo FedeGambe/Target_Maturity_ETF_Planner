@@ -9,7 +9,7 @@ Online: https://bond-etf.federicogamberini.it/
 
 1. **Scraper** (`src/main.py`): legge i siti degli emittenti (Amundi, DWS Xtrackers, iShares iBonds, Invesco BulletShares, BNP Paribas Easy), estrae rendimento a scadenza (YTM), TER, cedola e scadenza, e li aggiunge allo storico `data/yield_etf.csv`.
 2. **Foglio riepilogo**: da quello storico costruisce `data/rendimenti_etf.xlsx` con l'ultimo dato di ogni ETF, lordo e netto di TER e tasse (12,5% titoli di Stato, 26% corporate).
-3. **Pagina** (`public/`): classifica e andamento dei rendimenti, letti da `public/dati.json`.
+3. **Pagina** (`public/`): cruscotto con curva per scadenza, migliore per ogni anno, classifica e andamento, letti da `public/dati.json`.
 4. **Notebook** (`notebooks/`): legge il foglio e confronta piani diversi.
 
 ## Il notebook
@@ -31,7 +31,7 @@ src/
   job.py             job schedulato: lancia main.py, rigenera dati.json, commit e push
   main.py            punto di ingresso dello scraper
   scripts/           scraper, esportazione xlsx e json, costanti e config.toml (URL, aliquote)
-public/              sito pubblicato: index.html, dati.json (generato), img/, progetto.json (scheda)
+public/              sito pubblicato: index.html, dati.json (generato), font/, img/, progetto.json (scheda)
 vercel.json          Vercel pubblica solo public/, senza build né installazione
 notebooks/           analisi e simulazione
 data/                storico csv e xlsx generati (i log non sono versionati)
